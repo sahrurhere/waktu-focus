@@ -98,4 +98,5 @@
   WF.stopwatch.init();
   WF.stats.init();
   WF.tasks.init();
+  WF.settingsPanel.init();
 })();

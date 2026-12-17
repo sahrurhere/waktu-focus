@@ -33,7 +33,65 @@
     }
   }
 
-  WF.storage = { read, write, remove };
+  // ---------- Ekspor / impor ----------
+  const APP_ID = 'waktu-fokus';
+  // Hanya kunci ini yang diekspor/diimpor
+  const DATA_KEYS = [
+    'settings', 'tasks', 'sessions', 'labels', 'ui', 'taskFilter',
+    'activeTimer', 'activeStopwatch', 'stopwatchTarget', 'timerLast', 'timerMode',
+  ];
+  const ARRAY_KEYS = ['tasks', 'sessions', 'labels'];
+
+  function ownKeys() {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(PREFIX)) keys.push(k);
+    }
+    return keys;
+  }
+
+  function exportAll() {
+    const data = {};
+    DATA_KEYS.forEach((key) => {
+      const value = read(key, undefined);
+      if (value !== undefined) data[key] = value;
+    });
+    return { app: APP_ID, version: 1, exportedAt: new Date().toISOString(), data };
+  }
+
+  /** Periksa isi file cadangan. Mengembalikan pesan kesalahan, atau null jika valid. */
+  function validateBackup(obj) {
+    if (!obj || typeof obj !== 'object' || obj.app !== APP_ID) {
+      return 'File ini bukan cadangan Waktu Fokus.';
+    }
+    if (!obj.data || typeof obj.data !== 'object' || Array.isArray(obj.data)) {
+      return 'Isi cadangan tidak lengkap.';
+    }
+    for (const key of ARRAY_KEYS) {
+      if (key in obj.data && !Array.isArray(obj.data[key])) return `Data "${key}" rusak.`;
+    }
+    return null;
+  }
+
+  function clearAll() {
+    try {
+      ownKeys().forEach((k) => localStorage.removeItem(k));
+    } catch (e) {
+      /* abaikan */
+    }
+  }
+
+  function importAll(obj) {
+    const error = validateBackup(obj);
+    if (error) throw new Error(error);
+    clearAll();
+    DATA_KEYS.forEach((key) => {
+      if (key in obj.data) write(key, obj.data[key]);
+    });
+  }
+
+  WF.storage = { read, write, remove, exportAll, validateBackup, importAll, clearAll };
 
   // ---------- Judul tab browser ----------
   // Timer & stopwatch bisa berjalan bersamaan; yang ditampilkan di judul
@@ -229,6 +287,16 @@
       list.push(label);
       write('labels', list);
       return label;
+    },
+    /** Hapus dari pilihan cepat (sesi yang sudah memakai label ini tidak berubah). */
+    remove(label) {
+      write('labels', WF.labels.all().filter((l) => l !== label));
+    },
+    resetDefaults() {
+      remove('labels');
+    },
+    isDefault(label) {
+      return DEFAULT_LABELS.includes(label);
     },
   };
 

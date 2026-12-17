@@ -1,6 +1,6 @@
 # Waktu Fokus
 
-Website satu halaman yang menggabungkan **jam, timer, stopwatch, dan daftar task**.
+Website satu halaman yang menggabungkan **jam, timer, stopwatch, Pomodoro, dan daftar task**.
 Task bisa dihubungkan ke timer/stopwatch supaya waktu pengerjaannya tercatat, dan ada
 **statistik 7 hari terakhir** untuk melihat waktu dipakai untuk apa saja.
 
@@ -8,15 +8,17 @@ Task bisa dihubungkan ke timer/stopwatch supaya waktu pengerjaannya tercatat, da
 
 ## Fitur
 
-- **Jam** digital besar dengan hari & tanggal dalam Bahasa Indonesia (format 12/24 jam)
-- **Timer** hitung mundur dengan preset 5/10/15/25 menit, bunyi, dan notifikasi
-- **Mode Pomodoro** sekali klik (fokus → istirahat → istirahat panjang)
-- **Stopwatch** dengan lap dan target pengingat opsional
-- **"Dalam rangka apa?"** — beri label pada tiap sesi waktu
-- **Daftar task** yang bisa dihubungkan ke timer/stopwatch/Pomodoro
-- **Statistik 7 hari** — grafik, rincian per label, dan riwayat sesi
-- Tema **terang & gelap**, tampilan responsif untuk **HP & desktop**
-- Semua data tersimpan di **localStorage** browser, dengan ekspor/impor JSON
+- **Jam flip clock**: jam:menit:detik dengan animasi lipat, tanggal dalam Bahasa Indonesia, format 12/24 jam
+- **Timer** hitung mundur dengan preset 5/10/15/25 menit, bunyi, dan notifikasi browser
+- **Mode Pomodoro**: fokus → istirahat → istirahat panjang, berganti otomatis dengan indikator sesi (●●○○)
+- **Stopwatch** dengan lap (tercepat/terlama ditandai) dan target pengingat opsional
+- **"Dalam rangka apa?"**: beri label pada tiap sesi; label buatan sendiri tersimpan sebagai pilihan cepat
+- **Daftar task**: tambah, ubah, centang, hapus (bisa diurungkan), filter, dan ▶ untuk mengukur waktunya
+- **Statistik 7 hari**: ringkasan hari ini, grafik batang, rincian per label, dan riwayat sesi (label bisa diubah)
+- **Pengaturan**: tema terang/gelap/ikut sistem, suara, notifikasi, durasi Pomodoro, kelola label
+- **Ekspor / impor data (JSON)** untuk cadangan atau pindah perangkat
+- Timer & stopwatch **tetap akurat** walau tab ditinggal, halaman di-refresh, atau browser ditutup
+- Tampilan responsif untuk **HP & desktop**
 
 Dibuat dengan HTML, CSS, dan JavaScript biasa — tanpa framework, tanpa build step, tanpa backend.
 
@@ -33,17 +35,34 @@ python -m http.server 8000
 
 Lalu buka <http://localhost:8000> di browser.
 
+## Data
+
+Semua data (task, sesi, label, pengaturan) disimpan di **localStorage** browser — tidak ada server.
+Artinya data berbeda per perangkat/browser dan bisa hilang jika data situs dihapus.
+Gunakan **Pengaturan → Ekspor JSON** secara berkala untuk cadangan. Sesi yang lebih tua
+dari 30 hari dihapus otomatis (total waktu di tiap task tetap tersimpan).
+
 ## Struktur Folder
 
 ```
 ├── index.html
 ├── css/
-│   ├── style.css  # layout, tema, komponen
-│   └── clock.css  # tampilan flip clock (ubah lewat CSS variables)
-├── js/            # app, clock, timer, stopwatch, tasks, stats, labels, sound, storage
+│   ├── style.css      # layout, tema, komponen
+│   └── clock.css      # tampilan flip clock (ubah lewat CSS variables)
+├── js/
+│   ├── storage.js     # localStorage: pengaturan, sesi, task, label, ekspor/impor
+│   ├── sound.js       # bunyi (Web Audio API) & notifikasi
+│   ├── clock.js       # jam & komponen kartu flip
+│   ├── labels.js      # kotak "Dalam rangka apa?"
+│   ├── timer.js       # timer & Pomodoro
+│   ├── stopwatch.js   # stopwatch, lap, target
+│   ├── tasks.js       # daftar task
+│   ├── stats.js       # statistik & riwayat
+│   ├── settings.js    # panel pengaturan
+│   └── app.js         # inisialisasi, tema, navigasi tab
 └── docs/
-    ├── PLAN.md    # rencana lengkap
-    └── ui/        # contoh desain
+    ├── PLAN.md        # rencana lengkap
+    └── ui/            # contoh desain
 ```
 
 Rencana lengkap ada di [`docs/PLAN.md`](docs/PLAN.md).

@@ -443,7 +443,8 @@
   function syncPomoInputs() {
     const p = pomo();
     POMO_FIELDS.forEach((f) => {
-      document.getElementById(f.id).value = p[f.key];
+      const input = document.getElementById(f.id);
+      if (document.activeElement !== input) input.value = p[f.key]; // jangan ganggu yang sedang diketik
     });
   }
 
@@ -546,7 +547,10 @@
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) update();
       });
-      WF.settings.onChange(() => render());
+      WF.settings.onChange(() => {
+        syncPomoInputs(); // durasi bisa diubah dari panel Pengaturan
+        render();
+      });
 
       syncInputs();
       syncPomoInputs();
