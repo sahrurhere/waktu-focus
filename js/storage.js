@@ -100,7 +100,7 @@
   WF.sessions = {
     all: readSessions,
     /** Catat satu sesi. Mengembalikan id, atau null jika terlalu singkat. */
-    record({ type, label = null, taskId = null, startedAt, endedAt, durationMs }) {
+    record({ type, label = null, taskId = null, startedAt, endedAt, durationMs, complete = false }) {
       if (!(durationMs >= MIN_SESSION_MS)) return null;
       const session = {
         id: makeId(),
@@ -110,6 +110,7 @@
         startedAt,
         endedAt,
         durationMs: Math.round(durationMs),
+        complete: !!complete, // selesai penuh (timer habis / fase fokus tuntas)
       };
       const list = readSessions();
       list.push(session);

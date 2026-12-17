@@ -182,11 +182,65 @@
 
       <section class="view" id="view-stats" aria-labelledby="h-stats">
         <h2 id="h-stats" class="view-title">Statistik</h2>
-        <div class="session-preview">
-          <h3 class="section-title">Sesi hari ini</h3>
+        <div class="stat-tiles">
+          <div class="stat-tile">
+            <span class="stat-value" id="stat-focus">0m</span>
+            <span class="stat-name">Waktu fokus hari ini</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-value" id="stat-tasks">0</span>
+            <span class="stat-name">Task selesai hari ini</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-value" id="stat-pomo">0</span>
+            <span class="stat-name">Sesi Pomodoro hari ini</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card-head">
+            <h3 class="section-title">7 hari terakhir</h3>
+            <span class="stat-sub" id="week-total"></span>
+          </div>
+          <div class="week-chart-wrap">
+            <div class="week-chart" id="week-chart" role="group" aria-label="Total waktu per hari, 7 hari terakhir"></div>
+            <div class="chart-tip" id="chart-tip" hidden><strong></strong><span></span></div>
+            <p class="week-empty" id="week-empty" hidden>Belum ada sesi dalam 7 hari terakhir.</p>
+          </div>
+          <details class="table-view">
+            <summary>Lihat sebagai tabel</summary>
+            <table id="week-table">
+              <thead><tr><th scope="col">Hari</th><th scope="col">Total</th><th scope="col">Sesi</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </details>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card-head">
+            <h3 class="section-title">Per label</h3>
+            <span class="stat-sub">7 hari terakhir</span>
+          </div>
+          <ul class="label-bars" id="label-bars"></ul>
+          <p class="stat-empty" id="label-empty" hidden>Belum ada sesi.</p>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card-head">
+            <h3 class="section-title">Riwayat sesi</h3>
+            <div class="day-nav">
+              <button type="button" class="task-btn" id="day-prev" aria-label="Hari sebelumnya">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+              </button>
+              <span id="day-name" aria-live="polite">Hari ini</span>
+              <button type="button" class="task-btn" id="day-next" aria-label="Hari berikutnya">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
           <ul class="session-list" id="session-list"></ul>
-          <p class="session-empty" id="session-empty">Belum ada sesi hari ini.</p>
-          <p class="session-note">Grafik 7 hari &amp; rincian per label dibuat pada Tahap 7.</p>
+          <p class="session-empty" id="session-empty" hidden>Belum ada sesi di hari ini.</p>
+          <datalist id="label-options"></datalist>
         </div>
       </section>
     </main>

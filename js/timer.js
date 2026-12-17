@@ -124,7 +124,7 @@
 
   // ---------- Pencatatan sesi ----------
   /** Catat sesi yang sedang berjalan. Istirahat Pomodoro tidak dicatat sebagai waktu fokus. */
-  function recordCurrent(endedAt, durationMs) {
+  function recordCurrent(endedAt, durationMs, complete = false) {
     if (state.type === 'pomodoro' && state.phase !== 'focus') return null;
     return WF.sessions.record({
       type: state.type,
@@ -133,6 +133,7 @@
       startedAt: state.sessionStartedAt,
       endedAt,
       durationMs,
+      complete,
     });
   }
 
@@ -154,7 +155,7 @@
     let guard = 0;
     while (state.status === 'running' && remaining() <= 0 && guard++ < 50) {
       const endedAt = endTime();
-      recordCurrent(endedAt, state.durationMs);
+      recordCurrent(endedAt, state.durationMs, true);
       enterNextPhase(endedAt);
     }
     save();
@@ -250,7 +251,7 @@
     state.elapsedMs = state.durationMs;
     state.startedAt = null;
     state.status = 'done';
-    state.lastSessionId = recordCurrent(state.endedAt, state.durationMs);
+    state.lastSessionId = recordCurrent(state.endedAt, state.durationMs, true);
     save();
     if (silent) {
       missedEnd = state.endedAt;
