@@ -76,7 +76,17 @@
     <main class="tool-area">
       <section class="view" id="view-timer" aria-labelledby="h-timer">
         <h2 id="h-timer" class="view-title">Timer</h2>
-        <div class="tool-card timer-card" data-status="idle">
+        <div class="tool-card timer-card" data-status="idle" data-mode="timer">
+          <div class="mode-switch" role="group" aria-label="Mode">
+            <button type="button" data-mode="timer" aria-pressed="true">Timer</button>
+            <button type="button" data-mode="pomodoro" aria-pressed="false">Pomodoro</button>
+          </div>
+
+          <div class="pomo-info" id="pomo-info" hidden>
+            <span class="pomo-phase" id="pomo-phase">Fokus</span>
+            <span class="pomo-dots" id="pomo-dots" role="img"></span>
+          </div>
+
           <div class="timer-display">
             <div class="flip-clock" id="timer-flip" aria-hidden="true"></div>
             <span class="sr-only" id="timer-sr"></span>
@@ -105,8 +115,28 @@
             </div>
           </div>
 
+          <div class="pomo-settings" id="pomo-settings" hidden>
+            <label class="pomo-field">
+              <input id="pomo-focus" type="number" inputmode="numeric" min="1" max="99">
+              <span>fokus (mnt)</span>
+            </label>
+            <label class="pomo-field">
+              <input id="pomo-short" type="number" inputmode="numeric" min="1" max="99">
+              <span>istirahat (mnt)</span>
+            </label>
+            <label class="pomo-field">
+              <input id="pomo-long" type="number" inputmode="numeric" min="1" max="99">
+              <span>ist. panjang (mnt)</span>
+            </label>
+            <label class="pomo-field">
+              <input id="pomo-rounds" type="number" inputmode="numeric" min="1" max="12">
+              <span>sesi per siklus</span>
+            </label>
+          </div>
+
           <div class="controls">
             <button class="btn btn-primary" id="timer-primary" type="button">Mulai</button>
+            <button class="btn" id="timer-skip" type="button" hidden>Lewati</button>
             <button class="btn" id="timer-reset" type="button" disabled>Reset</button>
           </div>
         </div>

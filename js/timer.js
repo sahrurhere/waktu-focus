@@ -1,4 +1,4 @@
-// Timer hitung mundur (Pomodoro menyusul di Tahap 4)
+// Timer hitung mundur & mode Pomodoro
 // Waktu dihitung dari stempel waktu (Date.now), bukan dari hitungan interval,
 // sehingga tetap akurat walau tab ditinggal atau halaman di-refresh.
 (function () {
@@ -7,19 +7,29 @@
 
   const KEY = 'activeTimer';
   const LAST_KEY = 'timerLast';
+  const MODE_KEY = 'timerMode';
   const MAX_MS = (99 * 60 + 59) * 1000;
+
+  const PHASE_NAMES = {
+    focus: 'Fokus',
+    short: 'Istirahat pendek',
+    long: 'Istirahat panjang',
+  };
 
   /**
    * state = null (belum mulai) atau
-   * { type: 'timer', status: 'running' | 'paused' | 'done',
-   *   durationMs, elapsedMs, startedAt, sessionStartedAt, endedAt, label, taskId }
+   * { type: 'timer' | 'pomodoro', status: 'running' | 'paused' | 'done',
+   *   durationMs, elapsedMs, startedAt, sessionStartedAt, endedAt, label, taskId,
+   *   phase: 'focus' | 'short' | 'long',   // khusus pomodoro
+   *   completed: number }                   // sesi fokus selesai dalam siklus ini
    * - elapsedMs: waktu terpakai sebelum segmen berjalan sekarang
    * - startedAt: kapan segmen berjalan sekarang dimulai (null saat dijeda)
    */
   let state = null;
+  let mode = WF.storage.read(MODE_KEY, 'timer') === 'pomodoro' ? 'pomodoro' : 'timer';
   let durationMs = clampDuration(WF.storage.read(LAST_KEY, 25 * 60 * 1000));
   let display, els, tickId, endId;
-  let missedEnd = null; // waktu selesai jika timer habis saat halaman ditutup
+  let missedEnd = null; // waktu selesai jika fase habis saat halaman ditutup
 
   const now = () => Date.now();
   const pad = (n) => String(n).padStart(2, '0');
@@ -35,9 +45,13 @@
   }
 
   function remaining() {
-    if (!state) return durationMs;
+    if (!state) return idleDuration();
     if (state.status === 'done') return 0;
     return Math.max(0, state.durationMs - elapsed());
+  }
+
+  function endTime() {
+    return state.startedAt + (state.durationMs - state.elapsedMs);
   }
 
   function formatClock(ms) {
@@ -58,31 +72,100 @@
     else WF.storage.remove(KEY);
   }
 
+  // ---------- Pomodoro ----------
+  function pomo() {
+    return WF.settings.get().pomodoro;
+  }
+
+  function phaseDuration(phase) {
+    const p = pomo();
+    const min = { focus: p.focus, short: p.shortBreak, long: p.longBreak }[phase];
+    return clampDuration(min * 60000);
+  }
+
+  /** Fase berikutnya: fokus → istirahat pendek, atau istirahat panjang setelah N sesi fokus. */
+  function nextPhase(phase, completed) {
+    if (phase === 'focus') {
+      const done = completed + 1;
+      return { phase: done >= pomo().rounds ? 'long' : 'short', completed: done };
+    }
+    return { phase: 'focus', completed: phase === 'long' ? 0 : completed };
+  }
+
+  function idleDuration() {
+    return mode === 'pomodoro' ? phaseDuration('focus') : durationMs;
+  }
+
+  function newState(type, ms, startAt, extra = {}) {
+    return {
+      type,
+      status: 'running',
+      durationMs: ms,
+      elapsedMs: 0,
+      startedAt: startAt,
+      sessionStartedAt: startAt,
+      endedAt: null,
+      label: null, // diisi di Tahap 5
+      taskId: null, // diisi di Tahap 6
+      ...extra,
+    };
+  }
+
+  /** Mulai fase berikutnya pada waktu `at` (tepat saat fase sebelumnya berakhir). */
+  function enterNextPhase(at) {
+    const next = nextPhase(state.phase, state.completed);
+    state = newState('pomodoro', phaseDuration(next.phase), at, {
+      phase: next.phase,
+      completed: next.completed,
+      label: state.label,
+      taskId: state.taskId,
+    });
+  }
+
+  /** Dipanggil saat fase pomodoro yang berjalan habis: pindah fase otomatis. */
+  function advancePhase() {
+    if (!state || state.type !== 'pomodoro' || state.status !== 'running') return;
+    stopLoop();
+    // Bisa lebih dari satu fase terlewat (misal laptop sempat tidur)
+    let guard = 0;
+    while (state.status === 'running' && remaining() <= 0 && guard++ < 50) {
+      const endedAt = endTime();
+      // Tahap 5: sesi fase ini dicatat di sini
+      enterNextPhase(endedAt);
+    }
+    save();
+    WF.sound.play('phase');
+    WF.notify.show(
+      state.phase === 'focus' ? 'Waktunya fokus lagi' : 'Waktunya istirahat',
+      `${PHASE_NAMES[state.phase]} ${formatClock(state.durationMs)}`
+    );
+    run();
+    render();
+  }
+
   // ---------- Aksi ----------
   function start() {
     WF.sound.unlock();
     WF.notify.requestPermission();
+    const wasDone = state && state.status === 'done';
     missedEnd = null;
 
-    if (!state || state.status === 'done') {
-      const ms = state ? state.durationMs : durationMs;
-      if (ms <= 0) {
-        setStatus('Atur waktunya dulu.', true);
-        els.min.focus();
-        return;
+    if (!state || wasDone) {
+      if (mode === 'pomodoro') {
+        if (wasDone && state.type === 'pomodoro') {
+          enterNextPhase(now());
+        } else {
+          state = newState('pomodoro', phaseDuration('focus'), now(), { phase: 'focus', completed: 0 });
+        }
+      } else {
+        const ms = wasDone ? state.durationMs : durationMs;
+        if (ms <= 0) {
+          setStatus('Atur waktunya dulu.', true);
+          els.min.focus();
+          return;
+        }
+        state = newState('timer', ms, now());
       }
-      const t = now();
-      state = {
-        type: 'timer',
-        status: 'running',
-        durationMs: ms,
-        elapsedMs: 0,
-        startedAt: t,
-        sessionStartedAt: t,
-        endedAt: null,
-        label: null, // diisi di Tahap 5
-        taskId: null, // diisi di Tahap 6
-      };
     } else if (state.status === 'paused') {
       state.status = 'running';
       state.startedAt = now();
@@ -112,10 +195,21 @@
     render();
   }
 
+  /** Pomodoro: akhiri fase sekarang lebih awal dan langsung masuk fase berikutnya. */
+  function skip() {
+    if (!state || state.type !== 'pomodoro' || state.status === 'done') return;
+    // Tahap 5: sesi fase ini (sebagian) dicatat di sini
+    enterNextPhase(now());
+    save();
+    run();
+    render();
+  }
+
+  /** Timer biasa habis, atau fase pomodoro habis saat halaman ditutup. */
   function finish(silent) {
     if (!state || state.status !== 'running') return;
     stopLoop();
-    state.endedAt = state.startedAt + (state.durationMs - state.elapsedMs);
+    state.endedAt = endTime();
     state.elapsedMs = state.durationMs;
     state.startedAt = null;
     state.status = 'done';
@@ -130,9 +224,21 @@
     render();
   }
 
+  function onEnd() {
+    if (state && state.type === 'pomodoro') advancePhase();
+    else finish(false);
+  }
+
   function onPrimary() {
     if (state && state.status === 'running') pause();
     else start();
+  }
+
+  function setMode(next) {
+    if (state || next === mode) return; // mode hanya bisa diganti saat timer tidak aktif
+    mode = next;
+    WF.storage.write(MODE_KEY, mode);
+    render();
   }
 
   // ---------- Perulangan ----------
@@ -141,7 +247,7 @@
     tickId = setInterval(update, 250);
     // Satu setTimeout tepat di waktu selesai (tidak berantai, jadi tidak
     // terlalu diperlambat browser saat tab di latar belakang).
-    endId = setTimeout(() => finish(false), remaining());
+    endId = setTimeout(onEnd, remaining());
   }
 
   function stopLoop() {
@@ -151,7 +257,7 @@
 
   function update() {
     if (state && state.status === 'running' && remaining() <= 0) {
-      finish(false);
+      onEnd();
       return;
     }
     renderTime();
@@ -169,38 +275,82 @@
     display.set(text.replace(':', ''));
     els.sr.textContent = `Sisa waktu ${text}`;
 
-    const total = state ? state.durationMs : durationMs;
+    const total = state ? state.durationMs : idleDuration();
     const progress = state && total > 0 ? Math.min(1, elapsed() / total) : 0;
     els.progress.style.transform = `scaleX(${progress})`;
 
+    const what = state && state.type === 'pomodoro' ? PHASE_NAMES[state.phase] : 'Timer';
     if (state && state.status === 'running') {
-      WF.title.set('timer', `${text} · Timer`);
+      WF.title.set('timer', `${text} · ${what}`);
     } else if (state && state.status === 'done') {
-      WF.title.set('timer', 'Waktu habis!');
+      WF.title.set('timer', state.type === 'pomodoro' ? `${what} selesai` : 'Waktu habis!');
     } else {
       WF.title.set('timer', null);
     }
   }
 
+  function renderPomodoro() {
+    const isPomo = mode === 'pomodoro';
+    els.pomoInfo.hidden = !isPomo;
+    if (!isPomo) return;
+
+    const phase = state ? state.phase : 'focus';
+    const completed = state ? state.completed : 0;
+    const rounds = pomo().rounds;
+    els.card.dataset.phase = phase;
+    els.phase.textContent = PHASE_NAMES[phase];
+
+    // Indikator sesi: ● selesai, ◉ sedang fokus, ○ belum
+    els.dots.textContent = '';
+    for (let i = 0; i < rounds; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'pomo-dot';
+      if (i < completed) dot.classList.add('is-done');
+      else if (i === completed && phase === 'focus' && state) dot.classList.add('is-current');
+      els.dots.appendChild(dot);
+    }
+    const current = Math.min(phase === 'focus' ? completed + 1 : completed, rounds);
+    els.dots.setAttribute('aria-label', `Sesi fokus ${current} dari ${rounds}`);
+  }
+
   function render() {
     const status = state ? state.status : 'idle';
+    const isPomo = mode === 'pomodoro';
     els.card.dataset.status = status;
-    els.setup.hidden = status !== 'idle';
+    els.card.dataset.mode = mode;
+
+    els.modeBtns.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode));
+      btn.disabled = !!state && btn.dataset.mode !== mode;
+    });
+
+    els.setup.hidden = status !== 'idle' || isPomo;
+    els.pomoSettings.hidden = status !== 'idle' || !isPomo;
     els.reset.disabled = status === 'idle';
+    els.skip.hidden = !isPomo || status === 'idle' || status === 'done';
 
-    els.primary.textContent = {
-      idle: 'Mulai',
-      running: 'Jeda',
-      paused: 'Lanjutkan',
-      done: 'Ulangi',
-    }[status];
+    // Label tombol utama
+    let primary = { idle: 'Mulai', running: 'Jeda', paused: 'Lanjutkan', done: 'Ulangi' }[status];
+    if (isPomo && status === 'idle') primary = 'Mulai fokus';
+    if (isPomo && status === 'done') {
+      primary = nextPhase(state.phase, state.completed).phase === 'focus' ? 'Mulai fokus' : 'Mulai istirahat';
+    }
+    els.primary.textContent = primary;
 
+    // Status
     if (status === 'running') {
-      setStatus(`Selesai pukul ${formatHour(state.startedAt + remaining())}`);
+      let text = `Selesai pukul ${formatHour(endTime())}`;
+      if (state.type === 'pomodoro') {
+        const next = nextPhase(state.phase, state.completed);
+        const min = Math.round(phaseDuration(next.phase) / 60000);
+        text += next.phase === 'focus' ? ` · lalu fokus ${min} menit` : ` · lalu istirahat ${min} menit`;
+      }
+      setStatus(text);
     } else if (status === 'paused') {
       setStatus('Dijeda');
     } else if (status === 'done') {
-      setStatus(missedEnd ? `Waktu habis pukul ${formatHour(missedEnd)}` : 'Waktu habis!');
+      const what = state.type === 'pomodoro' ? `${PHASE_NAMES[state.phase]} selesai` : 'Waktu habis';
+      setStatus(missedEnd ? `${what} pukul ${formatHour(missedEnd)}` : `${what}!`);
     } else {
       setStatus('');
     }
@@ -208,11 +358,12 @@
     const tab = document.querySelector('.tab[data-view="timer"]');
     if (tab) tab.classList.toggle('is-running', status === 'running');
 
+    renderPomodoro();
     renderPresets();
     renderTime();
   }
 
-  // ---------- Pengaturan waktu ----------
+  // ---------- Pengaturan waktu (timer biasa) ----------
   function syncInputs() {
     const total = Math.round(durationMs / 1000);
     els.min.value = pad(Math.floor(total / 60));
@@ -241,15 +392,42 @@
     });
   }
 
+  // ---------- Pengaturan Pomodoro ----------
+  const POMO_FIELDS = [
+    { id: 'pomo-focus', key: 'focus', max: 99 },
+    { id: 'pomo-short', key: 'shortBreak', max: 99 },
+    { id: 'pomo-long', key: 'longBreak', max: 99 },
+    { id: 'pomo-rounds', key: 'rounds', max: 12 },
+  ];
+
+  function syncPomoInputs() {
+    const p = pomo();
+    POMO_FIELDS.forEach((f) => {
+      document.getElementById(f.id).value = p[f.key];
+    });
+  }
+
+  function readPomoInput(field, input) {
+    const v = parseInt(input.value, 10);
+    if (!Number.isFinite(v)) return;
+    const val = Math.min(Math.max(v, 1), field.max);
+    if (val !== pomo()[field.key]) WF.settings.update({ pomodoro: { [field.key]: val } });
+  }
+
   // ---------- Mulai ----------
   function load() {
     const saved = WF.storage.read(KEY, null);
-    if (!saved || saved.type !== 'timer' || !['running', 'paused', 'done'].includes(saved.status)) {
+    if (
+      !saved ||
+      !['timer', 'pomodoro'].includes(saved.type) ||
+      !['running', 'paused', 'done'].includes(saved.status)
+    ) {
       return;
     }
     state = saved;
+    mode = saved.type;
     if (state.status === 'running') {
-      if (remaining() <= 0) finish(true);
+      if (remaining() <= 0) finish(true); // habis saat halaman ditutup: berhenti, tanpa bunyi
       else run();
     }
   }
@@ -267,12 +445,20 @@
         sec: document.getElementById('timer-sec'),
         primary: document.getElementById('timer-primary'),
         reset: document.getElementById('timer-reset'),
+        skip: document.getElementById('timer-skip'),
         presets: Array.from(root.querySelectorAll('.preset')),
+        modeBtns: Array.from(root.querySelectorAll('.mode-switch button')),
+        pomoInfo: document.getElementById('pomo-info'),
+        phase: document.getElementById('pomo-phase'),
+        dots: document.getElementById('pomo-dots'),
+        pomoSettings: document.getElementById('pomo-settings'),
       };
       display = WF.FlipDisplay(document.getElementById('timer-flip'), [2, 2]);
 
       els.primary.addEventListener('click', onPrimary);
       els.reset.addEventListener('click', reset);
+      els.skip.addEventListener('click', skip);
+      els.modeBtns.forEach((btn) => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
       els.presets.forEach((btn) =>
         btn.addEventListener('click', () => setDuration(Number(btn.dataset.min) * 60000))
       );
@@ -287,6 +473,12 @@
           }
         });
       });
+      POMO_FIELDS.forEach((field) => {
+        const input = document.getElementById(field.id);
+        input.addEventListener('input', () => readPomoInput(field, input));
+        input.addEventListener('blur', syncPomoInputs);
+        input.addEventListener('focus', () => input.select());
+      });
 
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) update();
@@ -294,6 +486,7 @@
       WF.settings.onChange(() => render());
 
       syncInputs();
+      syncPomoInputs();
       load();
       render();
     },

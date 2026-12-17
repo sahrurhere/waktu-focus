@@ -410,6 +410,135 @@ button {
   color: var(--accent);
 }
 
+/* ---------- Mode Timer / Pomodoro ---------- */
+.mode-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.mode-switch button {
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.mode-switch button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.mode-switch button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pomo-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: -4px;
+}
+
+.pomo-phase {
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.timer-card[data-phase="short"] .pomo-phase,
+.timer-card[data-phase="long"] .pomo-phase {
+  color: var(--text-muted);
+}
+
+/* Saat istirahat, progress bar ikut netral */
+.timer-card[data-mode="pomodoro"][data-phase="short"] .progress-bar,
+.timer-card[data-mode="pomodoro"][data-phase="long"] .progress-bar {
+  background: var(--text-muted);
+}
+
+.pomo-dots {
+  display: flex;
+  gap: 7px;
+}
+
+.pomo-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-muted);
+  opacity: 0.6;
+}
+
+.pomo-dot.is-done {
+  background: var(--accent);
+  border-color: var(--accent);
+  opacity: 1;
+}
+
+.pomo-dot.is-current {
+  border-color: var(--accent);
+  opacity: 1;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.pomo-settings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 400px;
+}
+
+.pomo-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.pomo-field input {
+  width: 100%;
+  padding: 6px 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font: 600 1.125rem/1.2 var(--font);
+  text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.pomo-field input::-webkit-outer-spin-button,
+.pomo-field input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.pomo-field input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.timer-card .btn {
+  min-width: 92px;
+}
+
 /* ---------- Stopwatch ---------- */
 .sw-display {
   display: flex;
