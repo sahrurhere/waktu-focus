@@ -99,4 +99,5 @@
   WF.stats.init();
   WF.tasks.init();
   WF.settingsPanel.init();
+  WF.focusMode.init();
 })();

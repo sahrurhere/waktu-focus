@@ -47,6 +47,7 @@
 /* Ukuran turunan dihitung di elemen jam (bukan di :root) supaya ikut
    berubah saat --flip-card-w diganti pada tampilan tertentu. */
 .flip-clock-wrap,
+.fm-clock-wrap,
 .flip-clock {
   --flip-card-h: calc(var(--flip-card-w) * 1.5);
   --flip-font-size: calc(var(--flip-card-h) * 0.66);

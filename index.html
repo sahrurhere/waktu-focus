@@ -6,7 +6,7 @@
   <title>Waktu Fokus</title>
   <meta name="description" content="Jam, timer, stopwatch, Pomodoro, dan daftar task dalam satu halaman.">
   <meta name="theme-color" content="#f4f4f2">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='5' width='13' height='22' rx='3' fill='%23222223'/%3E%3Crect x='17' y='5' width='13' height='22' rx='3' fill='%23222223'/%3E%3Cpath d='M2 16h28' stroke='%23f08a4b' stroke-width='1.5'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='5' width='13' height='22' rx='3' fill='%23222223'/%3E%3Crect x='17' y='5' width='13' height='22' rx='3' fill='%23222223'/%3E%3Cpath d='M2 16h28' stroke='%23c6f432' stroke-width='1.5'/%3E%3C/svg%3E">
   <script>
     // Pasang tema sebelum halaman tampil agar tidak berkedip
     (function () {
@@ -81,6 +81,9 @@
       <section class="view" id="view-timer" aria-labelledby="h-timer">
         <h2 id="h-timer" class="view-title">Timer</h2>
         <div class="tool-card timer-card" data-status="idle" data-mode="timer">
+          <button type="button" class="fm-open" data-tool="timer" aria-label="Mode fokus" title="Mode fokus">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          </button>
           <div class="mode-switch" role="group" aria-label="Mode">
             <button type="button" data-mode="timer" aria-pressed="true">Timer</button>
             <button type="button" data-mode="pomodoro" aria-pressed="false">Pomodoro</button>
@@ -151,6 +154,9 @@
       <section class="view" id="view-stopwatch" aria-labelledby="h-stopwatch">
         <h2 id="h-stopwatch" class="view-title">Stopwatch</h2>
         <div class="tool-card sw-card" data-status="idle" data-target="off">
+          <button type="button" class="fm-open" data-tool="stopwatch" aria-label="Mode fokus" title="Mode fokus">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          </button>
           <div class="sw-display">
             <div class="flip-clock" id="sw-flip" aria-hidden="true"></div>
             <span class="sw-cs" id="sw-cs" aria-hidden="true">.00</span>
@@ -353,6 +359,30 @@
     </div>
   </dialog>
 
+  <!-- Mode fokus: jam sekarang + timer/stopwatch saja -->
+  <div class="focus-mode" id="focus-mode" role="dialog" aria-modal="true" aria-label="Mode fokus" tabindex="-1" hidden>
+    <button type="button" class="fm-close" id="fm-close" aria-label="Keluar mode fokus" title="Keluar (Esc)">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+
+    <div class="fm-clock-wrap" aria-hidden="true">
+      <div class="flip-clock" id="fm-clock"></div>
+      <span class="flip-ampm" id="fm-ampm" hidden></span>
+    </div>
+
+    <div class="fm-main-wrap" aria-hidden="true">
+      <div class="flip-clock" id="fm-main"></div>
+      <span class="fm-cs" id="fm-cs" hidden>.00</span>
+    </div>
+
+    <p class="fm-info" id="fm-info"></p>
+    <p class="fm-status" id="fm-status" aria-live="polite"></p>
+
+    <div class="fm-controls">
+      <button type="button" class="btn btn-primary fm-primary" id="fm-primary">Jeda</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" hidden>
     <span id="toast-text"></span>
     <button type="button" id="toast-undo">Urungkan</button>
@@ -367,6 +397,7 @@
   <script src="js/tasks.js"></script>
   <script src="js/stats.js"></script>
   <script src="js/settings.js"></script>
+  <script src="js/focus.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

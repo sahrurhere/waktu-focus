@@ -291,6 +291,24 @@
   }
 
   WF.stopwatch = {
+    /** Cuplikan tampilan untuk mode fokus. */
+    snapshot() {
+      const t = split(elapsed());
+      return {
+        digits: pad(Math.min(t.h, 99)) + pad(t.m) + pad(t.s),
+        cs: '.' + pad(t.cs),
+        status: state ? state.status : 'idle',
+        title: 'Stopwatch',
+        label: state ? state.label : null,
+        fromTask: !!(state && state.taskId),
+        statusText: els.status.textContent,
+        primaryText: els.primary.textContent,
+        reached: !!(state && state.targetReachedAt),
+      };
+    },
+    primary() {
+      els.primary.click();
+    },
     /** Keadaan singkat untuk daftar task. */
     info() {
       return { status: state ? state.status : 'idle', taskId: state ? state.taskId : null };

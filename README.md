@@ -12,6 +12,7 @@ Task bisa dihubungkan ke timer/stopwatch supaya waktu pengerjaannya tercatat, da
 - **Timer** hitung mundur dengan preset 5/10/15/25 menit, bunyi, dan notifikasi browser
 - **Mode Pomodoro**: fokus → istirahat → istirahat panjang, berganti otomatis dengan indikator sesi (●●○○)
 - **Stopwatch** dengan lap (tercepat/terlama ditandai) dan target pengingat opsional
+- **Mode fokus**: klik angka timer/stopwatch → layar penuh berisi jam sekarang + timer/stopwatch saja (Spasi = jeda/lanjut, Esc = keluar)
 - **"Dalam rangka apa?"**: beri label pada tiap sesi; label buatan sendiri tersimpan sebagai pilihan cepat
 - **Daftar task**: tambah, ubah, centang, hapus (bisa diurungkan), filter, dan ▶ untuk mengukur waktunya
 - **Statistik 7 hari**: ringkasan hari ini, grafik batang, rincian per label, dan riwayat sesi (label bisa diubah)
@@ -59,6 +60,7 @@ dari 30 hari dihapus otomatis (total waktu di tiap task tetap tersimpan).
 │   ├── tasks.js       # daftar task
 │   ├── stats.js       # statistik & riwayat
 │   ├── settings.js    # panel pengaturan
+│   ├── focus.js       # mode fokus (layar penuh)
 │   └── app.js         # inisialisasi, tema, navigasi tab
 └── docs/
     ├── PLAN.md        # rencana lengkap

@@ -13,9 +13,15 @@
   --text: #1d1d1f;
   --text-muted: #6b6b70;
   --border: #e0e0dc;
-  --accent: #c2521d;
-  --accent-contrast: #ffffff;
-  --accent-soft: rgba(194, 82, 29, 0.1);
+  /* Aksen lime green.
+     --accent       : isi (tombol, batang grafik, progress, sakelar)
+     --accent-text  : teks, garis tepi, ring fokus, titik kecil — di tema terang
+                      dibuat lebih tua supaya terbaca di atas putih
+     --accent-contrast : teks di atas isi --accent */
+  --accent: #a5cc4c;
+  --accent-text: #4d7a00;
+  --accent-contrast: #1a1f05;
+  --accent-soft: rgba(165, 204, 76, 0.2);
 
   --radius: 16px;
   --radius-sm: 10px;
@@ -33,9 +39,10 @@
   --text: #f2f2f2;
   --text-muted: #9a9aa0;
   --border: #29292c;
-  --accent: #f08a4b;
-  --accent-contrast: #1a0f08;
-  --accent-soft: rgba(240, 138, 75, 0.14);
+  --accent: #c6f432;
+  --accent-text: #c6f432;
+  --accent-contrast: #1a1f05;
+  --accent-soft: rgba(198, 244, 50, 0.13);
 
   color-scheme: dark;
 }
@@ -71,7 +78,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -306,7 +313,7 @@ button {
 
 .tool-status.is-warn,
 .timer-card[data-status="done"] .tool-status {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -371,7 +378,7 @@ button {
 
 .time-field input:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
@@ -406,8 +413,8 @@ button {
 
 .preset[aria-pressed="true"] {
   background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
 }
 
 /* ---------- Kotak "Dalam rangka apa?" ---------- */
@@ -461,8 +468,8 @@ button {
 
 .chip[aria-pressed="true"] {
   background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
 }
 
 .label-form {
@@ -485,7 +492,7 @@ button {
 
 .label-form input:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
@@ -551,7 +558,7 @@ button {
 
 .task-form input:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
@@ -611,7 +618,7 @@ button {
 
 .task-item.is-active {
   margin: 4px 0;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--accent-text);
   border-radius: var(--radius-sm);
   background: var(--accent-soft);
 }
@@ -663,7 +670,7 @@ button {
 }
 
 .task-badge {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -674,7 +681,7 @@ button {
 .task-edit-input {
   width: 100%;
   padding: 4px 8px;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--accent-text);
   border-radius: 6px;
   background: var(--bg);
   color: var(--text);
@@ -710,7 +717,7 @@ button {
 }
 
 .task-play {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .task-play .ico {
@@ -789,6 +796,258 @@ button {
   color: var(--text-muted);
   font-size: 0.875rem;
   text-align: center;
+}
+
+/* ---------- Mode fokus ---------- */
+/* Pembuka: tombol ⛶ di pojok kartu + angka yang bisa diklik */
+.tool-card {
+  position: relative;
+}
+
+.fm-open {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.fm-open:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.fm-open .ico {
+  width: 18px;
+  height: 18px;
+}
+
+.timer-display,
+.sw-display {
+  border-radius: var(--radius-sm);
+  cursor: zoom-in;
+  transition: transform 0.15s;
+}
+
+.timer-display:hover,
+.sw-display:hover {
+  transform: scale(1.02);
+}
+
+/* Layar mode fokus */
+.focus-mode {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3vh, 28px);
+  padding: 24px;
+  background: var(--bg);
+  color: var(--text);
+  cursor: none;
+  animation: fm-in 0.25s ease-out;
+  outline: none;
+}
+
+.focus-mode.show-controls {
+  cursor: default;
+}
+
+@keyframes fm-in {
+  from { opacity: 0; transform: scale(0.98); }
+}
+
+body.is-focus-mode {
+  overflow: hidden;
+}
+
+/* Jam sekarang: lebih kecil */
+.fm-clock-wrap {
+  --flip-card-w: min(5vw, 8vh, 3.4rem);
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--flip-card-w) * 0.15);
+  opacity: 0.85;
+}
+
+/* Timer / stopwatch: utama, sebesar mungkin */
+.fm-main-wrap {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.focus-mode[data-tool="timer"] .fm-main-wrap {
+  --flip-card-w: min(19vw, 30vh, 13rem);
+}
+
+.focus-mode[data-tool="stopwatch"] .fm-main-wrap {
+  --flip-card-w: min(11.5vw, 30vh, 10rem);
+}
+
+.fm-cs {
+  color: var(--text-muted);
+  font-family: var(--flip-font);
+  font-weight: var(--flip-weight);
+  font-size: calc(var(--flip-card-w) * 0.42);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.focus-mode[data-status="done"] .fm-main-wrap .flip-card {
+  animation: done-pulse 1.2s ease-in-out 3;
+}
+
+.focus-mode[data-status="paused"] .fm-main-wrap {
+  opacity: 0.55;
+}
+
+/* Di layar penuh HANYA timer/stopwatch yang lime; yang lain netral.
+   Tema terang memakai lime tua (--accent-text) agar angka terbaca di kartu putih. */
+.fm-main-wrap {
+  --flip-digit: var(--accent-text);
+  --flip-sep: var(--accent-text);
+}
+
+.fm-cs {
+  color: var(--accent-text);
+  opacity: 0.75;
+}
+
+.focus-mode .pomo-dot {
+  border-color: var(--text-muted);
+}
+
+.focus-mode .pomo-dot.is-done {
+  background: var(--text);
+  border-color: var(--text);
+}
+
+.focus-mode .pomo-dot.is-current {
+  border-color: var(--text);
+  box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.25);
+}
+
+.focus-mode .fm-primary {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.focus-mode .fm-primary:hover {
+  border-color: var(--text-muted);
+  filter: none;
+}
+
+.focus-mode :focus-visible {
+  outline-color: var(--text-muted);
+}
+
+.fm-info {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(0.875rem, 2.2vh, 1.125rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+}
+
+.fm-sep {
+  opacity: 0.5;
+}
+
+.focus-mode[data-break="yes"] .fm-info {
+  color: var(--text-muted);
+}
+
+.fm-status {
+  min-height: 1.4em;
+  margin: -8px 0 0;
+  color: var(--text-muted);
+  font-size: clamp(0.8125rem, 2vh, 1rem);
+  text-align: center;
+}
+
+.focus-mode[data-status="done"] .fm-status,
+.focus-mode[data-reached="yes"] .fm-status {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Kontrol: muncul saat mouse bergerak / layar diketuk */
+.fm-controls,
+.fm-close {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.focus-mode.show-controls .fm-controls,
+.focus-mode.show-controls .fm-close {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.fm-controls {
+  min-height: 48px;
+}
+
+.fm-primary {
+  min-width: 140px;
+}
+
+.fm-close {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+.fm-close:hover {
+  color: var(--text);
+}
+
+/* HP posisi miring: rapatkan jarak */
+@media (orientation: landscape) and (max-height: 500px) {
+  .focus-mode {
+    gap: 8px;
+    padding: 12px;
+  }
+  .fm-clock-wrap {
+    --flip-card-w: min(4vw, 9vh, 3rem);
+  }
+  .focus-mode[data-tool="timer"] .fm-main-wrap {
+    --flip-card-w: min(16vw, 33vh);
+  }
+  .focus-mode[data-tool="stopwatch"] .fm-main-wrap {
+    --flip-card-w: min(10vw, 33vh);
+  }
+  .fm-status {
+    margin-top: -4px;
+  }
 }
 
 /* ---------- Panel Pengaturan ---------- */
@@ -1105,12 +1364,12 @@ button {
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #f08a4b; /* toast gelap di tema terang */
+  color: #c6f432; /* toast gelap di tema terang */
   font-weight: 600;
 }
 
 [data-theme="dark"] .toast button { /* toast terang di tema gelap */
-  color: #c2521d;
+  color: #4d7a00;
 }
 
 @media (max-width: 899.98px) {
@@ -1421,7 +1680,7 @@ button {
   flex: 1;
   min-width: 0;
   padding: 5px 10px;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--accent-text);
   border-radius: 999px;
   background: var(--bg);
   color: var(--text);
@@ -1563,7 +1822,7 @@ button {
 }
 
 .pomo-phase {
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -1595,13 +1854,13 @@ button {
 }
 
 .pomo-dot.is-done {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-text);
+  border-color: var(--accent-text);
   opacity: 1;
 }
 
 .pomo-dot.is-current {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   opacity: 1;
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
@@ -1646,7 +1905,7 @@ button {
 
 .pomo-field input:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
@@ -1685,7 +1944,7 @@ button {
 }
 
 .sw-card[data-reached="yes"] .tool-status {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -1718,7 +1977,7 @@ button {
 
 .target-row input:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
@@ -1796,7 +2055,7 @@ button {
 
 .laps .is-fastest .lap-tag {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* ---------- Tab ---------- */
@@ -1815,7 +2074,7 @@ button {
 }
 
 .tab.is-active {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* Titik kecil penanda alat yang sedang berjalan */
@@ -1831,7 +2090,7 @@ button {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--accent-text); /* titik kecil: perlu kontras */
 }
 
 /* =========================================================
@@ -1965,7 +2224,7 @@ button {
   }
 
   .tab.is-active .ico {
-    color: var(--accent);
+    color: var(--accent-text);
   }
 
   .tab.is-running::after {

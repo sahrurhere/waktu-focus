@@ -474,6 +474,34 @@
   }
 
   WF.timer = {
+    /** Cuplikan tampilan untuk mode fokus. */
+    snapshot() {
+      const isPomo = state ? state.type === 'pomodoro' : mode === 'pomodoro';
+      const phase = state ? state.phase : 'focus';
+      // Indikator sesi: 'done' | 'current' | 'todo'
+      const dots = [];
+      if (isPomo) {
+        const completed = state ? state.completed : 0;
+        for (let i = 0; i < pomo().rounds; i++) {
+          dots.push(i < completed ? 'done' : i === completed && phase === 'focus' && state ? 'current' : 'todo');
+        }
+      }
+      return {
+        digits: formatClock(remaining()).replace(':', ''),
+        status: state ? state.status : 'idle',
+        title: isPomo ? PHASE_NAMES[phase] : 'Timer',
+        isBreak: isPomo && phase !== 'focus',
+        dots,
+        label: state ? state.label : null,
+        fromTask: !!(state && state.taskId),
+        statusText: els.status.textContent,
+        primaryText: els.primary.textContent,
+      };
+    },
+    /** Tombol utama (Mulai / Jeda / Lanjutkan / Ulangi), sama seperti di kartu. */
+    primary() {
+      els.primary.click();
+    },
     /** Keadaan singkat untuk daftar task. */
     info() {
       return {
