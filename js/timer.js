@@ -8,7 +8,6 @@
   const KEY = 'activeTimer';
   const LAST_KEY = 'timerLast';
   const MAX_MS = (99 * 60 + 59) * 1000;
-  const BASE_TITLE = document.title;
 
   /**
    * state = null (belum mulai) atau
@@ -175,11 +174,11 @@
     els.progress.style.transform = `scaleX(${progress})`;
 
     if (state && state.status === 'running') {
-      document.title = `${text} · Timer — ${BASE_TITLE}`;
+      WF.title.set('timer', `${text} · Timer`);
     } else if (state && state.status === 'done') {
-      document.title = `Waktu habis! — ${BASE_TITLE}`;
+      WF.title.set('timer', 'Waktu habis!');
     } else {
-      document.title = BASE_TITLE;
+      WF.title.set('timer', null);
     }
   }
 

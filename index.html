@@ -114,9 +114,35 @@
 
       <section class="view" id="view-stopwatch" aria-labelledby="h-stopwatch">
         <h2 id="h-stopwatch" class="view-title">Stopwatch</h2>
-        <div class="placeholder">
-          <p>Stopwatch, lap, dan target pengingat</p>
-          <small>Dibuat pada Tahap 3</small>
+        <div class="tool-card sw-card" data-status="idle" data-target="off">
+          <div class="sw-display">
+            <div class="flip-clock" id="sw-flip" aria-hidden="true"></div>
+            <span class="sw-cs" id="sw-cs" aria-hidden="true">.00</span>
+            <span class="sr-only" id="sw-sr"></span>
+          </div>
+
+          <div class="progress" aria-hidden="true"><div class="progress-bar" id="sw-progress"></div></div>
+          <p class="tool-status" id="sw-status" aria-live="polite"></p>
+
+          <div class="controls">
+            <button class="btn btn-primary" id="sw-primary" type="button">Mulai</button>
+            <button class="btn" id="sw-lap" type="button" disabled>Lap</button>
+            <button class="btn" id="sw-reset" type="button" disabled>Reset</button>
+          </div>
+
+          <div class="target-row">
+            <label for="sw-target">Ingatkan di</label>
+            <input id="sw-target" type="number" inputmode="numeric" min="1" max="999" placeholder="–">
+            <span>menit</span>
+            <button class="target-clear" id="sw-target-clear" type="button" aria-label="Hapus target" title="Hapus target" hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+
+          <table class="laps" id="sw-laps" hidden>
+            <thead><tr><th scope="col">Lap</th><th scope="col">Waktu lap</th><th scope="col">Total</th></tr></thead>
+            <tbody></tbody>
+          </table>
         </div>
       </section>
 

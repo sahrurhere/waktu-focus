@@ -410,6 +410,151 @@ button {
   color: var(--accent);
 }
 
+/* ---------- Stopwatch ---------- */
+.sw-display {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.sw-card .flip-clock {
+  --flip-card-w: clamp(2.1rem, 9vw, 4.25rem);
+}
+
+.sw-cs {
+  min-width: 2.2em;
+  color: var(--text-muted);
+  font-family: var(--flip-font);
+  font-weight: var(--flip-weight);
+  font-size: clamp(1rem, 4vw, 1.5rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.sw-card .btn {
+  min-width: 92px;
+}
+
+/* Progress & pesan target hanya tampil jika ada target */
+.sw-card[data-target="off"] .progress {
+  display: none;
+}
+
+.sw-card[data-reached="yes"] .tool-status {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.target-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.target-row input {
+  width: 4rem;
+  padding: 5px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font: 600 0.9375rem/1.2 var(--font);
+  text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.target-row input::-webkit-outer-spin-button,
+.target-row input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.target-row input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.target-clear {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.target-clear:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.target-clear .ico {
+  width: 16px;
+  height: 16px;
+}
+
+.laps {
+  width: 100%;
+  max-width: 420px;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.laps thead {
+  position: sticky;
+  top: 0;
+}
+
+.laps th {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: right;
+}
+
+.laps td {
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+}
+
+.laps th:first-child,
+.laps td:first-child {
+  text-align: left;
+}
+
+.laps td:nth-child(3) {
+  color: var(--text-muted);
+}
+
+.laps tr:last-child td {
+  border-bottom: 0;
+}
+
+.lap-tag {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
+.laps .is-fastest .lap-tag {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
 /* ---------- Tab ---------- */
 .tab {
   display: flex;

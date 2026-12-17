@@ -35,6 +35,22 @@
 
   WF.storage = { read, write, remove };
 
+  // ---------- Judul tab browser ----------
+  // Timer & stopwatch bisa berjalan bersamaan; yang ditampilkan di judul
+  // mengikuti urutan prioritas di bawah.
+  const BASE_TITLE = document.title;
+  const TITLE_PRIORITY = ['timer', 'stopwatch'];
+  const titles = {};
+
+  WF.title = {
+    set(source, text) {
+      titles[source] = text || null;
+      const active = TITLE_PRIORITY.map((s) => titles[s]).find(Boolean);
+      const next = active ? `${active} — ${BASE_TITLE}` : BASE_TITLE;
+      if (document.title !== next) document.title = next;
+    },
+  };
+
   // ---------- Pengaturan ----------
   const DEFAULT_SETTINGS = {
     format24h: true,

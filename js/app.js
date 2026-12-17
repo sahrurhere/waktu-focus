@@ -94,4 +94,5 @@
   updateTabs();
   WF.clock.init();
   WF.timer.init();
+  WF.stopwatch.init();
 })();
