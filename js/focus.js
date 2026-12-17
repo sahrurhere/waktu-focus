@@ -1,5 +1,5 @@
-// Mode fokus: layar bersih berisi jam sekarang + timer ATAU stopwatch.
-// Dibuka dengan klik/ketuk angka timer/stopwatch. Keluar: klik latar, ×, atau Esc.
+// Mode fokus: layar bersih berisi jam sekarang + timer ATAU stopwatch,
+// atau jam saja (klik jam di atas). Keluar: klik latar, ×, atau Esc.
 (function () {
   'use strict';
   const WF = window.WF;
@@ -12,14 +12,34 @@
   let lastInfo = '';
 
   const pad = (n) => String(n).padStart(2, '0');
+  const dateFormat = new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  // Elemen yang membuka mode fokus, per jenis: jam saja, timer, atau stopwatch
+  const OPENERS = {
+    clock: '.clock-section .flip-clock-wrap',
+    timer: '.timer-display',
+    stopwatch: '.sw-display',
+  };
 
   // ---------- Buka / tutup ----------
   function open(which) {
     if (tool) return;
     tool = which;
     els.root.dataset.tool = which;
+    els.main.textContent = '';
     mainDisplay = WF.FlipDisplay(els.main, which === 'timer' ? [2, 2] : [2, 2, 2]);
-    els.cs.hidden = which !== 'stopwatch';
+    els.primary.hidden = which === 'clock';
+    if (which === 'clock') {
+      els.root.dataset.status = 'idle';
+      els.root.dataset.break = 'no';
+      els.root.dataset.reached = 'no';
+    }
+    els.cs.hidden = which !== 'stopwatch'; // untuk jam: dipakai sebagai AM/PM (lihat render)
     lastInfo = '';
 
     els.root.hidden = false;
@@ -53,7 +73,7 @@
     }
     releaseWakeLock();
     // Kembalikan fokus keyboard ke angka yang tadi diklik
-    const back = document.querySelector(which === 'timer' ? '.timer-display' : '.sw-display');
+    const back = document.querySelector(OPENERS[which]);
     if (back) back.focus();
   }
 
@@ -97,7 +117,23 @@
       ampm = h < 12 ? 'AM' : 'PM';
       h = h % 12 || 12;
     }
-    clockDisplay.set(pad(h) + pad(now.getMinutes()) + pad(now.getSeconds()), animate);
+    const clockDigits = pad(h) + pad(now.getMinutes()) + pad(now.getSeconds());
+
+    // Layar penuh jam saja: jam besar (lime) + tanggal, tanpa tombol
+    if (tool === 'clock') {
+      mainDisplay.set(clockDigits, animate);
+      els.cs.textContent = ampm;
+      els.cs.hidden = is24;
+      const date = dateFormat.format(now);
+      if (date !== lastInfo) {
+        lastInfo = date;
+        els.info.textContent = date;
+        els.status.textContent = '';
+      }
+      return;
+    }
+
+    clockDisplay.set(clockDigits, animate);
     els.ampm.textContent = ampm;
     els.ampm.hidden = is24;
 
@@ -155,7 +191,7 @@
     if (e.key === 'Escape') {
       e.preventDefault();
       close();
-    } else if (e.key === ' ' && !(e.target instanceof Element && e.target.closest('button'))) {
+    } else if (e.key === ' ' && tool !== 'clock' && !(e.target instanceof Element && e.target.closest('button'))) {
       // Spasi = Jeda / Lanjutkan
       e.preventDefault();
       WF[tool].primary();
@@ -199,8 +235,7 @@
       };
       clockDisplay = WF.FlipDisplay(els.clock, [2, 2, 2]);
 
-      makeOpener(document.querySelector('.timer-display'), 'timer');
-      makeOpener(document.querySelector('.sw-display'), 'stopwatch');
+      Object.keys(OPENERS).forEach((which) => makeOpener(document.querySelector(OPENERS[which]), which));
       document.querySelectorAll('.fm-open').forEach((btn) =>
         btn.addEventListener('click', () => open(btn.dataset.tool))
       );
@@ -210,6 +245,7 @@
         if (e.pointerType === 'mouse') showControls();
       });
       els.primary.addEventListener('click', () => {
+        if (tool === 'clock') return;
         WF[tool].primary();
         showControls();
         render(false);

@@ -13,6 +13,7 @@ Task bisa dihubungkan ke timer/stopwatch supaya waktu pengerjaannya tercatat, da
 - **Mode Pomodoro**: fokus → istirahat → istirahat panjang, berganti otomatis dengan indikator sesi (●●○○)
 - **Stopwatch** dengan lap (tercepat/terlama ditandai) dan target pengingat opsional
 - **Mode fokus**: klik angka timer/stopwatch → layar penuh berisi jam sekarang + timer/stopwatch saja (Spasi = jeda/lanjut, Esc = keluar)
+- **Jam layar penuh**: klik jam di bagian atas → jam besar + tanggal saja
 - **"Dalam rangka apa?"**: beri label pada tiap sesi; label buatan sendiri tersimpan sebagai pilihan cepat
 - **Daftar task**: tambah, ubah, centang, hapus (bisa diurungkan), filter, dan ▶ untuk mengukur waktunya
 - **Statistik 7 hari**: ringkasan hari ini, grafik batang, rincian per label, dan riwayat sesi (label bisa diubah)
