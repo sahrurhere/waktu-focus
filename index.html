@@ -139,6 +139,8 @@
             <button class="btn" id="timer-skip" type="button" hidden>Lewati</button>
             <button class="btn" id="timer-reset" type="button" disabled>Reset</button>
           </div>
+
+          <div id="timer-label" hidden></div>
         </div>
       </section>
 
@@ -160,6 +162,8 @@
             <button class="btn" id="sw-reset" type="button" disabled>Reset</button>
           </div>
 
+          <div id="sw-label" hidden></div>
+
           <div class="target-row">
             <label for="sw-target">Ingatkan di</label>
             <input id="sw-target" type="number" inputmode="numeric" min="1" max="999" placeholder="–">
@@ -178,9 +182,11 @@
 
       <section class="view" id="view-stats" aria-labelledby="h-stats">
         <h2 id="h-stats" class="view-title">Statistik</h2>
-        <div class="placeholder">
-          <p>Statistik 7 hari terakhir &amp; riwayat sesi</p>
-          <small>Dibuat pada Tahap 7</small>
+        <div class="session-preview">
+          <h3 class="section-title">Sesi hari ini</h3>
+          <ul class="session-list" id="session-list"></ul>
+          <p class="session-empty" id="session-empty">Belum ada sesi hari ini.</p>
+          <p class="session-note">Grafik 7 hari &amp; rincian per label dibuat pada Tahap 7.</p>
         </div>
       </section>
     </main>

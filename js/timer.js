@@ -28,7 +28,7 @@
   let state = null;
   let mode = WF.storage.read(MODE_KEY, 'timer') === 'pomodoro' ? 'pomodoro' : 'timer';
   let durationMs = clampDuration(WF.storage.read(LAST_KEY, 25 * 60 * 1000));
-  let display, els, tickId, endId;
+  let display, els, tickId, endId, labelBox;
   let missedEnd = null; // waktu selesai jika fase habis saat halaman ditutup
 
   const now = () => Date.now();
@@ -122,6 +122,30 @@
     });
   }
 
+  // ---------- Pencatatan sesi ----------
+  /** Catat sesi yang sedang berjalan. Istirahat Pomodoro tidak dicatat sebagai waktu fokus. */
+  function recordCurrent(endedAt, durationMs) {
+    if (state.type === 'pomodoro' && state.phase !== 'focus') return null;
+    return WF.sessions.record({
+      type: state.type,
+      label: state.label,
+      taskId: state.taskId,
+      startedAt: state.sessionStartedAt,
+      endedAt,
+      durationMs,
+    });
+  }
+
+  function onLabel(label) {
+    if (!state) return;
+    state.label = label;
+    // Sesi yang baru saja selesai ikut diperbarui labelnya
+    if (state.status === 'done' && state.lastSessionId) {
+      WF.sessions.update(state.lastSessionId, { label });
+    }
+    save();
+  }
+
   /** Dipanggil saat fase pomodoro yang berjalan habis: pindah fase otomatis. */
   function advancePhase() {
     if (!state || state.type !== 'pomodoro' || state.status !== 'running') return;
@@ -130,7 +154,7 @@
     let guard = 0;
     while (state.status === 'running' && remaining() <= 0 && guard++ < 50) {
       const endedAt = endTime();
-      // Tahap 5: sesi fase ini dicatat di sini
+      recordCurrent(endedAt, state.durationMs);
       enterNextPhase(endedAt);
     }
     save();
@@ -148,14 +172,16 @@
     WF.sound.unlock();
     WF.notify.requestPermission();
     const wasDone = state && state.status === 'done';
+    let askLabel = false;
     missedEnd = null;
 
     if (!state || wasDone) {
       if (mode === 'pomodoro') {
         if (wasDone && state.type === 'pomodoro') {
-          enterNextPhase(now());
+          enterNextPhase(now()); // lanjut siklus, label ikut terbawa
         } else {
           state = newState('pomodoro', phaseDuration('focus'), now(), { phase: 'focus', completed: 0 });
+          askLabel = true;
         }
       } else {
         const ms = wasDone ? state.durationMs : durationMs;
@@ -165,6 +191,7 @@
           return;
         }
         state = newState('timer', ms, now());
+        askLabel = true;
       }
     } else if (state.status === 'paused') {
       state.status = 'running';
@@ -174,6 +201,8 @@
     }
     save();
     run();
+    // Sesi baru: tanya "Dalam rangka apa?" (Tahap 6: tidak ditanya jika dimulai dari task)
+    if (askLabel && !state.taskId) labelBox.ask(state.label);
     render();
   }
 
@@ -188,6 +217,8 @@
   }
 
   function reset() {
+    // Dihentikan sebelum habis: waktu yang sudah terpakai tetap dicatat
+    if (state && state.status !== 'done') recordCurrent(now(), elapsed());
     state = null;
     missedEnd = null;
     save();
@@ -198,7 +229,7 @@
   /** Pomodoro: akhiri fase sekarang lebih awal dan langsung masuk fase berikutnya. */
   function skip() {
     if (!state || state.type !== 'pomodoro' || state.status === 'done') return;
-    // Tahap 5: sesi fase ini (sebagian) dicatat di sini
+    recordCurrent(now(), elapsed()); // fokus yang dilewati tetap dicatat sebagian
     enterNextPhase(now());
     save();
     run();
@@ -213,8 +244,8 @@
     state.elapsedMs = state.durationMs;
     state.startedAt = null;
     state.status = 'done';
+    state.lastSessionId = recordCurrent(state.endedAt, state.durationMs);
     save();
-    // Tahap 5: sesi dicatat di sini
     if (silent) {
       missedEnd = state.endedAt;
     } else {
@@ -358,6 +389,7 @@
     const tab = document.querySelector('.tab[data-view="timer"]');
     if (tab) tab.classList.toggle('is-running', status === 'running');
 
+    labelBox.sync(!!state, state && state.label);
     renderPomodoro();
     renderPresets();
     renderTime();
@@ -454,6 +486,7 @@
         pomoSettings: document.getElementById('pomo-settings'),
       };
       display = WF.FlipDisplay(document.getElementById('timer-flip'), [2, 2]);
+      labelBox = WF.LabelBox(document.getElementById('timer-label'), onLabel);
 
       els.primary.addEventListener('click', onPrimary);
       els.reset.addEventListener('click', reset);

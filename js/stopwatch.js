@@ -15,7 +15,7 @@
    */
   let state = null;
   let targetMs = WF.storage.read(TARGET_KEY, null); // null = tanpa target
-  let display, els, tickId, targetId;
+  let display, els, tickId, targetId, labelBox;
   let lastLapCount = -1;
 
   const now = () => Date.now();
@@ -62,7 +62,9 @@
     WF.sound.unlock();
     if (targetMs) WF.notify.requestPermission();
 
+    let askLabel = false;
     if (!state) {
+      askLabel = true;
       const t = now();
       state = {
         type: 'stopwatch',
@@ -83,7 +85,15 @@
     }
     save();
     run();
+    // Sesi baru: tanya "Dalam rangka apa?" (Tahap 6: tidak ditanya jika dimulai dari task)
+    if (askLabel && !state.taskId) labelBox.ask(state.label);
     render();
+  }
+
+  function onLabel(label) {
+    if (!state) return;
+    state.label = label;
+    save();
   }
 
   function pause() {
@@ -97,7 +107,17 @@
   }
 
   function reset() {
-    // Tahap 5: sesi dicatat di sini sebelum dihapus
+    // Sesi stopwatch berakhir saat di-reset
+    if (state) {
+      WF.sessions.record({
+        type: 'stopwatch',
+        label: state.label,
+        taskId: state.taskId,
+        startedAt: state.sessionStartedAt,
+        endedAt: now(),
+        durationMs: elapsed(),
+      });
+    }
     state = null;
     save();
     stopLoop();
@@ -215,6 +235,7 @@
     const tab = document.querySelector('.tab[data-view="stopwatch"]');
     if (tab) tab.classList.toggle('is-running', status === 'running');
 
+    labelBox.sync(!!state, state && state.label);
     renderLaps();
     renderTime();
   }
@@ -284,6 +305,7 @@
         laps: document.getElementById('sw-laps'),
       };
       display = WF.FlipDisplay(document.getElementById('sw-flip'), [2, 2, 2]);
+      labelBox = WF.LabelBox(document.getElementById('sw-label'), onLabel);
 
       els.primary.addEventListener('click', onPrimary);
       els.lap.addEventListener('click', lap);

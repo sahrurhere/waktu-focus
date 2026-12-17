@@ -95,4 +95,5 @@
   WF.clock.init();
   WF.timer.init();
   WF.stopwatch.init();
+  WF.stats.init();
 })();
