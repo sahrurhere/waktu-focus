@@ -82,6 +82,7 @@
   }
 
   tabs.forEach((tab) => tab.addEventListener('click', () => setView(tab.dataset.view)));
+  WF.navigate = setView;
   desktopMq.addEventListener('change', updateTabs);
 
   // ---------- Mulai ----------
@@ -96,4 +97,5 @@
   WF.timer.init();
   WF.stopwatch.init();
   WF.stats.init();
+  WF.tasks.init();
 })();

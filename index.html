@@ -193,12 +193,29 @@
 
     <aside class="tasks-panel" id="view-tasks" aria-labelledby="h-tasks">
       <h2 id="h-tasks" class="view-title">Daftar Task</h2>
-      <div class="placeholder">
-        <p>Tambah, centang, dan hubungkan task ke timer</p>
-        <small>Dibuat pada Tahap 6</small>
+
+      <form class="task-form" id="task-form" autocomplete="off">
+        <input id="task-input" type="text" maxlength="120" placeholder="Tambah task…" aria-label="Nama task baru">
+        <button type="submit" class="task-add" aria-label="Tambah task">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </form>
+
+      <div class="task-filters" role="group" aria-label="Saring task">
+        <button type="button" class="task-filter" data-filter="all" aria-pressed="true">Semua <span class="count">0</span></button>
+        <button type="button" class="task-filter" data-filter="todo" aria-pressed="false">Belum <span class="count">0</span></button>
+        <button type="button" class="task-filter" data-filter="done" aria-pressed="false">Selesai <span class="count">0</span></button>
       </div>
+
+      <ul class="task-list" id="task-list"></ul>
+      <p class="task-empty" id="task-empty" hidden></p>
     </aside>
 
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden>
+    <span id="toast-text"></span>
+    <button type="button" id="toast-undo">Urungkan</button>
   </div>
 
   <script src="js/storage.js"></script>

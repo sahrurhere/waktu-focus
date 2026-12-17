@@ -168,10 +168,12 @@
   }
 
   // ---------- Aksi ----------
-  function start() {
+  /** @param {{taskId: string, label: string}} [link] jika dimulai dari sebuah task */
+  function start(link) {
     WF.sound.unlock();
     WF.notify.requestPermission();
     const wasDone = state && state.status === 'done';
+    const fromTask = link && link.taskId ? { taskId: link.taskId, label: link.label } : {};
     let askLabel = false;
     missedEnd = null;
 
@@ -180,7 +182,11 @@
         if (wasDone && state.type === 'pomodoro') {
           enterNextPhase(now()); // lanjut siklus, label ikut terbawa
         } else {
-          state = newState('pomodoro', phaseDuration('focus'), now(), { phase: 'focus', completed: 0 });
+          state = newState('pomodoro', phaseDuration('focus'), now(), {
+            phase: 'focus',
+            completed: 0,
+            ...fromTask,
+          });
           askLabel = true;
         }
       } else {
@@ -190,7 +196,7 @@
           els.min.focus();
           return;
         }
-        state = newState('timer', ms, now());
+        state = newState('timer', ms, now(), fromTask);
         askLabel = true;
       }
     } else if (state.status === 'paused') {
@@ -201,7 +207,7 @@
     }
     save();
     run();
-    // Sesi baru: tanya "Dalam rangka apa?" (Tahap 6: tidak ditanya jika dimulai dari task)
+    // Sesi baru: tanya "Dalam rangka apa?" — kecuali dimulai dari task (label = nama task)
     if (askLabel && !state.taskId) labelBox.ask(state.label);
     render();
   }
@@ -389,10 +395,11 @@
     const tab = document.querySelector('.tab[data-view="timer"]');
     if (tab) tab.classList.toggle('is-running', status === 'running');
 
-    labelBox.sync(!!state, state && state.label);
+    labelBox.sync(!!state, state && state.label, !!(state && state.taskId));
     renderPomodoro();
     renderPresets();
     renderTime();
+    document.dispatchEvent(new CustomEvent('wf:tools'));
   }
 
   // ---------- Pengaturan waktu (timer biasa) ----------
@@ -465,6 +472,28 @@
   }
 
   WF.timer = {
+    /** Keadaan singkat untuk daftar task. */
+    info() {
+      return {
+        status: state ? state.status : 'idle',
+        type: state ? state.type : mode,
+        taskId: state ? state.taskId : null,
+        durationMs,
+      };
+    },
+    /** Mulai timer/pomodoro untuk sebuah task. Gagal jika timer sedang dipakai. */
+    startWithTask(task, asPomodoro) {
+      if (state && state.status !== 'done') return false;
+      if (state) {
+        state = null;
+        save();
+      }
+      mode = asPomodoro ? 'pomodoro' : 'timer';
+      WF.storage.write(MODE_KEY, mode);
+      start({ taskId: task.id, label: task.title });
+      if (!state) render(); // misal durasi timer 0
+      return !!state;
+    },
     init() {
       const root = document.getElementById('view-timer');
       els = {

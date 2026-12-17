@@ -58,7 +58,8 @@
   }
 
   // ---------- Aksi ----------
-  function start() {
+  /** @param {{taskId: string, label: string}} [link] jika dimulai dari sebuah task */
+  function start(link) {
     WF.sound.unlock();
     if (targetMs) WF.notify.requestPermission();
 
@@ -74,8 +75,8 @@
         sessionStartedAt: t,
         laps: [],
         targetReachedAt: null,
-        label: null, // diisi di Tahap 5
-        taskId: null, // diisi di Tahap 6
+        label: link && link.taskId ? link.label : null,
+        taskId: link && link.taskId ? link.taskId : null,
       };
     } else if (state.status === 'paused') {
       state.status = 'running';
@@ -85,7 +86,7 @@
     }
     save();
     run();
-    // Sesi baru: tanya "Dalam rangka apa?" (Tahap 6: tidak ditanya jika dimulai dari task)
+    // Sesi baru: tanya "Dalam rangka apa?" — kecuali dimulai dari task (label = nama task)
     if (askLabel && !state.taskId) labelBox.ask(state.label);
     render();
   }
@@ -235,9 +236,10 @@
     const tab = document.querySelector('.tab[data-view="stopwatch"]');
     if (tab) tab.classList.toggle('is-running', status === 'running');
 
-    labelBox.sync(!!state, state && state.label);
+    labelBox.sync(!!state, state && state.label, !!(state && state.taskId));
     renderLaps();
     renderTime();
+    document.dispatchEvent(new CustomEvent('wf:tools'));
   }
 
   function renderLaps() {
@@ -289,6 +291,16 @@
   }
 
   WF.stopwatch = {
+    /** Keadaan singkat untuk daftar task. */
+    info() {
+      return { status: state ? state.status : 'idle', taskId: state ? state.taskId : null };
+    },
+    /** Mulai stopwatch untuk sebuah task. Gagal jika stopwatch sedang dipakai. */
+    startWithTask(task) {
+      if (state) return false;
+      start({ taskId: task.id, label: task.title });
+      return true;
+    },
     init() {
       const root = document.getElementById('view-stopwatch');
       els = {

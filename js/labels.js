@@ -37,6 +37,7 @@
 
     let mode = 'hidden'; // 'hidden' | 'asking' | 'set'
     let current = null;
+    let isTask = false; // sesi dari task: label = nama task, tidak ditanya
 
     function renderChips() {
       chips.textContent = '';
@@ -58,8 +59,9 @@
       if (mode === 'asking') renderChips();
       if (mode === 'set') {
         text.innerHTML = '';
+        editBtn.hidden = isTask;
         if (current) {
-          text.append('Dalam rangka: ');
+          text.append(isTask ? 'Task: ' : 'Dalam rangka: ');
           const strong = document.createElement('strong');
           strong.textContent = current;
           text.appendChild(strong);
@@ -111,9 +113,11 @@
        * Samakan dengan keadaan alat. `active` = ada sesi berjalan/dijeda/selesai.
        * Kotak yang sedang bertanya dibiarkan terbuka.
        */
-      sync(active, label) {
+      sync(active, label, fromTask = false) {
         current = label || null;
+        isTask = fromTask;
         if (!active) mode = 'hidden';
+        else if (fromTask) mode = 'set';
         else if (mode === 'hidden') mode = 'set';
         render();
       },

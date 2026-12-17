@@ -114,6 +114,7 @@
       const list = readSessions();
       list.push(session);
       writeSessions(list);
+      if (session.taskId) WF.taskStore.addTime(session.taskId, session.durationMs);
       return session.id;
     },
     update(id, patch) {
@@ -135,6 +136,74 @@
     const kept = list.filter((s) => s.endedAt >= limit);
     if (kept.length !== list.length) write('sessions', kept);
   })();
+
+  // ---------- Task ----------
+  // { id, title, done, createdAt, completedAt, totalMs }
+  // totalMs disimpan di task (bukan dihitung dari sesi) agar tidak hilang
+  // saat sesi lama dihapus otomatis.
+  const taskListeners = [];
+
+  function readTasks() {
+    const list = read('tasks', []);
+    return Array.isArray(list) ? list : [];
+  }
+
+  function writeTasks(list) {
+    write('tasks', list);
+    taskListeners.forEach((fn) => fn(list));
+  }
+
+  WF.taskStore = {
+    all: readTasks,
+    get(id) {
+      return readTasks().find((t) => t.id === id) || null;
+    },
+    add(title) {
+      const task = {
+        id: makeId(),
+        title,
+        done: false,
+        createdAt: Date.now(),
+        completedAt: null,
+        totalMs: 0,
+      };
+      const list = readTasks();
+      list.push(task);
+      writeTasks(list);
+      return task;
+    },
+    update(id, patch) {
+      const list = readTasks();
+      const task = list.find((t) => t.id === id);
+      if (!task) return;
+      Object.assign(task, patch);
+      writeTasks(list);
+    },
+    /** Hapus task; mengembalikan data untuk "Urungkan". */
+    remove(id) {
+      const list = readTasks();
+      const index = list.findIndex((t) => t.id === id);
+      if (index < 0) return null;
+      const [task] = list.splice(index, 1);
+      writeTasks(list);
+      return { task, index };
+    },
+    restore({ task, index }) {
+      const list = readTasks();
+      list.splice(Math.min(index, list.length), 0, task);
+      writeTasks(list);
+    },
+    addTime(id, ms) {
+      const list = readTasks();
+      const task = list.find((t) => t.id === id);
+      if (!task) return;
+      task.totalMs = (task.totalMs || 0) + Math.round(ms);
+      writeTasks(list);
+    },
+    onChange(fn) {
+      taskListeners.push(fn);
+    },
+  };
 
   // ---------- Label (pilihan cepat) ----------
   const DEFAULT_LABELS = ['Belajar', 'Kerja', 'Olahraga', 'Baca', 'Istirahat'];
