@@ -214,6 +214,202 @@ button {
   opacity: 0.8;
 }
 
+.topbar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+#sound-toggle .ico-off,
+#sound-toggle[aria-pressed="false"] .ico-on { display: none; }
+#sound-toggle[aria-pressed="false"] .ico-off { display: block; }
+
+/* ---------- Tombol ---------- */
+.btn {
+  min-width: 120px;
+  padding: 11px 22px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 500;
+  transition: background-color 0.15s, border-color 0.15s, opacity 0.15s, transform 0.1s;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--text-muted);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.btn-primary:hover:not(:disabled) {
+  border-color: var(--accent);
+  filter: brightness(1.06);
+}
+
+/* ---------- Kartu alat (timer, stopwatch) ---------- */
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 28px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.tool-card .flip-clock {
+  --flip-card-w: clamp(3rem, 13vw, 4.75rem);
+}
+
+.progress {
+  width: min(100%, 360px);
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.25s linear;
+}
+
+.tool-status {
+  min-height: 1.5em;
+  margin: -6px 0 0;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.tool-status:empty,
+.tool-card[data-status="idle"] .progress {
+  display: none;
+}
+
+.tool-status.is-warn,
+.timer-card[data-status="done"] .tool-status {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.timer-card[data-status="done"] .flip-card {
+  animation: done-pulse 1.2s ease-in-out 3;
+}
+
+@keyframes done-pulse {
+  50% { opacity: 0.45; }
+}
+
+.controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* ---------- Atur waktu ---------- */
+.timer-setup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.time-inputs {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.time-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.time-field input {
+  width: 4.5rem;
+  padding: 6px 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font: 600 1.5rem/1.2 var(--font);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.time-field input::-webkit-outer-spin-button,
+.time-field input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.time-field input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.time-colon {
+  padding-top: 6px;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.preset {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+
+.preset:hover {
+  color: var(--text);
+  border-color: var(--text-muted);
+}
+
+.preset[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 /* ---------- Tab ---------- */
 .tab {
   display: flex;
@@ -231,6 +427,22 @@ button {
 
 .tab.is-active {
   color: var(--accent);
+}
+
+/* Titik kecil penanda alat yang sedang berjalan */
+.tab {
+  position: relative;
+}
+
+.tab.is-running::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: calc(50% - 16px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
 /* =========================================================
@@ -365,6 +577,11 @@ button {
 
   .tab.is-active .ico {
     color: var(--accent);
+  }
+
+  .tab.is-running::after {
+    top: 6px;
+    right: 8px;
   }
 
   .tool-area {

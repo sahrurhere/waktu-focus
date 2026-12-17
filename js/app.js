@@ -35,6 +35,27 @@
   darkMq.addEventListener('change', applyTheme);
   WF.settings.onChange(applyTheme);
 
+  // ---------- Suara ----------
+  const soundBtn = document.getElementById('sound-toggle');
+
+  function renderSoundButton() {
+    const on = WF.settings.get().sound;
+    soundBtn.setAttribute('aria-pressed', String(on));
+    const label = on ? 'Suara: nyala. Klik untuk mematikan.' : 'Suara: mati. Klik untuk menyalakan.';
+    soundBtn.setAttribute('aria-label', label);
+    soundBtn.title = label;
+  }
+
+  soundBtn.addEventListener('click', () => {
+    const on = !WF.settings.get().sound;
+    WF.settings.update({ sound: on });
+    if (on) {
+      WF.sound.unlock();
+      WF.sound.play('test');
+    }
+  });
+  WF.settings.onChange(renderSoundButton);
+
   // ---------- Navigasi ----------
   // data-view: tampilan aktif di HP (jam, timer, stopwatch, tasks, stats)
   // data-tool: alat aktif di desktop (timer, stopwatch, stats); jam & task selalu tampil
@@ -69,6 +90,8 @@
   if (VIEWS.includes(ui.view)) body.dataset.view = ui.view;
 
   applyTheme();
+  renderSoundButton();
   updateTabs();
   WF.clock.init();
+  WF.timer.init();
 })();

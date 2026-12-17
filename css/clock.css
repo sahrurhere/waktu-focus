@@ -10,13 +10,8 @@
   --flip-font: "Roboto Condensed", "Arial Narrow", "Helvetica Neue", var(--font);
   --flip-weight: 700;
 
-  /* Ukuran: cukup atur lebar kartu, sisanya mengikuti */
+  /* Ukuran: cukup atur lebar kartu, sisanya mengikuti (lihat .flip-clock di bawah) */
   --flip-card-w: clamp(2.6rem, 6.2vw, 6.5rem);
-  --flip-card-h: calc(var(--flip-card-w) * 1.5);
-  --flip-font-size: calc(var(--flip-card-h) * 0.66);
-  --flip-radius: calc(var(--flip-card-w) * 0.08);
-  --flip-gap: calc(var(--flip-card-w) * 0.08);        /* antar kartu dalam satu kelompok */
-  --flip-group-gap: calc(var(--flip-card-w) * 0.14);  /* antara kelompok & pemisah */
 
   /* Warna — tema terang: kartu putih, angka abu tua */
   --flip-card-top: #ffffff;
@@ -47,6 +42,17 @@
   body:not([data-view="jam"]) .clock-section {
     --flip-card-w: 1.75rem;
   }
+}
+
+/* Ukuran turunan dihitung di elemen jam (bukan di :root) supaya ikut
+   berubah saat --flip-card-w diganti pada tampilan tertentu. */
+.flip-clock-wrap,
+.flip-clock {
+  --flip-card-h: calc(var(--flip-card-w) * 1.5);
+  --flip-font-size: calc(var(--flip-card-h) * 0.66);
+  --flip-radius: calc(var(--flip-card-w) * 0.08);
+  --flip-gap: calc(var(--flip-card-w) * 0.08);        /* antar kartu dalam satu kelompok */
+  --flip-group-gap: calc(var(--flip-card-w) * 0.14);  /* antara kelompok & pemisah */
 }
 
 /* ---------- Struktur ---------- */
