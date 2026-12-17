@@ -1,3 +1,399 @@
-/* Waktu Fokus — gaya utama
-   Diisi pada Tahap 1 (layout, tema terang/gelap, jam).
-   Tampilan jam akan memakai CSS variables agar mudah diganti. */
+/* =========================================================
+   Waktu Fokus — gaya utama
+   Tampilan jam ada di css/clock.css
+   ========================================================= */
+
+/* ---------- Variabel & tema ---------- */
+:root {
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --bg: #f4f4f2;
+  --surface: #ffffff;
+  --surface-2: #ebebe8;
+  --text: #1d1d1f;
+  --text-muted: #6b6b70;
+  --border: #e0e0dc;
+  --accent: #c2521d;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(194, 82, 29, 0.1);
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --tabbar-h: 64px;
+  --tasks-w: 340px;
+  --pad: 16px;
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0a0a0b;
+  --surface: #151516;
+  --surface-2: #1f1f21;
+  --text: #f2f2f2;
+  --text-muted: #9a9aa0;
+  --border: #29292c;
+  --accent: #f08a4b;
+  --accent-contrast: #1a0f08;
+  --accent-soft: rgba(240, 138, 75, 0.14);
+
+  color-scheme: dark;
+}
+
+/* ---------- Dasar ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s, color 0.25s;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ico {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* ---------- Komponen kecil ---------- */
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-muted);
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.icon-btn:hover {
+  color: var(--text);
+}
+
+#theme-toggle .ico { display: none; }
+#theme-toggle[data-mode="system"] .ico-system,
+#theme-toggle[data-mode="light"] .ico-light,
+#theme-toggle[data-mode="dark"] .ico-dark { display: block; }
+
+.chip-btn {
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.chip-btn:hover {
+  color: var(--text);
+  border-color: var(--text-muted);
+}
+
+/* ---------- Bagian halaman ---------- */
+.topbar {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px var(--pad);
+}
+
+.brand {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.clock-section {
+  grid-area: clock;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 24px var(--pad);
+}
+
+.clock-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.clock-date {
+  color: var(--text-muted);
+  font-size: 1.0625rem;
+}
+
+.tool-area {
+  grid-area: tool;
+  padding: 0 var(--pad) 24px;
+  min-width: 0;
+}
+
+.view-title {
+  margin: 0 0 12px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.view,
+.tasks-panel {
+  display: none;
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  min-height: 200px;
+  padding: 24px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.placeholder p {
+  margin: 0;
+}
+
+.placeholder small {
+  font-size: 0.8125rem;
+  opacity: 0.8;
+}
+
+/* ---------- Tab ---------- */
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab.is-active {
+  color: var(--accent);
+}
+
+/* =========================================================
+   HP (< 900px): satu kolom, tab bar di bawah
+   ========================================================= */
+@media (max-width: 899.98px) {
+  body {
+    padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  }
+
+  .tabbar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    border-top: 1px solid var(--border);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  .tab {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    font-size: 0.6875rem;
+    min-width: 0;
+  }
+
+  .tab span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Tampilan yang aktif */
+  body[data-view="timer"] #view-timer,
+  body[data-view="stopwatch"] #view-stopwatch,
+  body[data-view="stats"] #view-stats,
+  body[data-view="tasks"] .tasks-panel {
+    display: block;
+  }
+
+  .tasks-panel {
+    padding: 0 var(--pad) 24px;
+  }
+
+  /* Tab Jam: jam besar di tengah layar */
+  body[data-view="jam"] .clock-section {
+    min-height: calc(100dvh - var(--tabbar-h) - 64px - env(safe-area-inset-bottom));
+    justify-content: center;
+  }
+
+  /* Tab lain: jam ringkas di atas */
+  body:not([data-view="jam"]) .clock-section {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 4px var(--pad) 16px;
+  }
+
+  body:not([data-view="jam"]) .clock-date {
+    font-size: 0.875rem;
+  }
+
+  body:not([data-view="jam"]) #format-toggle {
+    display: none;
+  }
+}
+
+/* =========================================================
+   Desktop (≥ 900px): dua kolom, task di kanan
+   ========================================================= */
+@media (min-width: 900px) {
+  :root {
+    --pad: 32px;
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--tasks-w);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      "top   tasks"
+      "clock tasks"
+      "tabs  tasks"
+      "tool  tasks";
+    min-height: 100vh;
+  }
+
+  .clock-section {
+    padding: 40px var(--pad) 32px;
+  }
+
+  .tabbar {
+    grid-area: tabs;
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin: 0 var(--pad) 24px;
+    padding: 4px;
+    justify-self: center;
+    background: var(--surface-2);
+    border-radius: 999px;
+  }
+
+  /* Jam & Task selalu tampil di desktop, jadi tab-nya disembunyikan */
+  .tab[data-view="jam"],
+  .tab[data-view="tasks"] {
+    display: none;
+  }
+
+  .tab {
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+  }
+
+  .tab .ico {
+    width: 18px;
+    height: 18px;
+  }
+
+  .tab.is-active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  .tab.is-active .ico {
+    color: var(--accent);
+  }
+
+  .tool-area {
+    width: 100%;
+    max-width: 760px;
+    justify-self: center;
+  }
+
+  body[data-tool="timer"] #view-timer,
+  body[data-tool="stopwatch"] #view-stopwatch,
+  body[data-tool="stats"] #view-stats {
+    display: block;
+  }
+
+  .tasks-panel {
+    grid-area: tasks;
+    display: block;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

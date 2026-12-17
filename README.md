@@ -37,7 +37,9 @@ Lalu buka <http://localhost:8000> di browser.
 
 ```
 ├── index.html
-├── css/style.css
+├── css/
+│   ├── style.css  # layout, tema, komponen
+│   └── clock.css  # tampilan flip clock (ubah lewat CSS variables)
 ├── js/            # app, clock, timer, stopwatch, tasks, stats, labels, sound, storage
 └── docs/
     ├── PLAN.md    # rencana lengkap

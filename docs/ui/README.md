@@ -16,6 +16,7 @@ Tambahkan catatan di bawah ini kalau ada bagian yang ingin **ditiru** atau **dih
 
 ### Ingin ditiru
 - _(contoh: angka jam tebal dan besar seperti di `jam-contoh-1.png`)_
+- buat jam dengan desain flip clock seperti yang ada pada `desain-flip-clock.jpg` dan `flip-clock.jpg`
 
 ### Ingin dihindari
 - _(contoh: jangan pakai bayangan/efek glow)_

@@ -1,0 +1,195 @@
+/* =========================================================
+   Flip clock — mengikuti contoh di docs/ui/
+   (desain-flip-clock.jpg & flip-clock.jpg)
+
+   Untuk mengganti tampilan jam cukup ubah variabel di bawah:
+   ukuran kartu, font, warna, jarak, kecepatan animasi.
+   ========================================================= */
+:root {
+  /* Font angka: condensed & tebal seperti contoh */
+  --flip-font: "Roboto Condensed", "Arial Narrow", "Helvetica Neue", var(--font);
+  --flip-weight: 700;
+
+  /* Ukuran: cukup atur lebar kartu, sisanya mengikuti */
+  --flip-card-w: clamp(2.6rem, 6.2vw, 6.5rem);
+  --flip-card-h: calc(var(--flip-card-w) * 1.5);
+  --flip-font-size: calc(var(--flip-card-h) * 0.66);
+  --flip-radius: calc(var(--flip-card-w) * 0.08);
+  --flip-gap: calc(var(--flip-card-w) * 0.08);        /* antar kartu dalam satu kelompok */
+  --flip-group-gap: calc(var(--flip-card-w) * 0.14);  /* antara kelompok & pemisah */
+
+  /* Warna — tema terang: kartu putih, angka abu tua */
+  --flip-card-top: #ffffff;
+  --flip-card-bottom: #f6f6f4;
+  --flip-digit: #3a3a3c;
+  --flip-split: rgba(0, 0, 0, 0.16);
+  --flip-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 8px 20px rgba(0, 0, 0, 0.06);
+  --flip-sep: #a5a5a8;
+
+  --flip-duration: 560ms;
+}
+
+/* Tema gelap: kartu abu gelap, angka putih */
+[data-theme="dark"] {
+  --flip-card-top: #222223;
+  --flip-card-bottom: #1d1d1e;
+  --flip-digit: #ffffff;
+  --flip-split: rgba(0, 0, 0, 0.75);
+  --flip-shadow: none;
+  --flip-sep: #4a4a4d;
+}
+
+/* Ukuran per tampilan */
+@media (max-width: 899.98px) {
+  body[data-view="jam"] .clock-section {
+    --flip-card-w: min(12.5vw, 5.5rem);
+  }
+  body:not([data-view="jam"]) .clock-section {
+    --flip-card-w: 1.75rem;
+  }
+}
+
+/* ---------- Struktur ---------- */
+.flip-clock-wrap {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--flip-card-w) * 0.15);
+}
+
+.flip-clock {
+  display: flex;
+  align-items: center;
+  gap: var(--flip-group-gap);
+}
+
+.flip-group {
+  display: flex;
+  gap: var(--flip-gap);
+}
+
+/* Pemisah dua titik seperti contoh desain */
+.flip-sep {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--flip-card-h) * 0.16);
+}
+
+.flip-sep::before,
+.flip-sep::after {
+  content: "";
+  width: calc(var(--flip-card-w) * 0.08);
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: var(--flip-sep);
+}
+
+.flip-ampm {
+  font-family: var(--flip-font);
+  font-weight: var(--flip-weight);
+  font-size: calc(var(--flip-card-h) * 0.17);
+  color: var(--text-muted);
+  line-height: 1;
+}
+
+/* ---------- Kartu ---------- */
+.flip-card {
+  position: relative;
+  width: var(--flip-card-w);
+  height: var(--flip-card-h);
+  border-radius: var(--flip-radius);
+  box-shadow: var(--flip-shadow);
+  perspective: calc(var(--flip-card-h) * 4);
+  font-family: var(--flip-font);
+  font-weight: var(--flip-weight);
+  font-size: var(--flip-font-size);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--flip-digit);
+  user-select: none;
+}
+
+/* Garis belah di tengah kartu */
+.flip-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  z-index: 5;
+  height: max(1px, calc(var(--flip-card-h) * 0.008));
+  transform: translateY(-50%);
+  background: var(--flip-split);
+}
+
+.flip-half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+}
+
+.flip-top {
+  top: 0;
+  background: var(--flip-card-top);
+  border-radius: var(--flip-radius) var(--flip-radius) 0 0;
+}
+
+.flip-bottom {
+  bottom: 0;
+  background: var(--flip-card-bottom);
+  border-radius: 0 0 var(--flip-radius) var(--flip-radius);
+}
+
+/* Setiap setengah memuat angka utuh setinggi kartu, lalu dipotong */
+.flip-half span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 200%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flip-top span { top: 0; }
+.flip-bottom span { bottom: 0; }
+
+/* ---------- Animasi flip ---------- */
+.flip-flap {
+  display: none;
+  z-index: 2;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flap-top {
+  transform-origin: 50% 100%;
+}
+
+.flap-bottom {
+  transform-origin: 50% 0;
+  transform: rotateX(90deg);
+}
+
+.is-flipping .flip-flap {
+  display: block;
+}
+
+.is-flipping .flap-top {
+  animation: flip-fold-down calc(var(--flip-duration) / 2) ease-in both;
+}
+
+.is-flipping .flap-bottom {
+  animation: flip-unfold calc(var(--flip-duration) / 2) ease-out calc(var(--flip-duration) / 2) both;
+}
+
+@keyframes flip-fold-down {
+  from { transform: rotateX(0deg); filter: brightness(1); }
+  to   { transform: rotateX(-90deg); filter: brightness(0.75); }
+}
+
+@keyframes flip-unfold {
+  from { transform: rotateX(90deg); filter: brightness(0.75); }
+  to   { transform: rotateX(0deg); filter: brightness(1); }
+}
