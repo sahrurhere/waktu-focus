@@ -121,7 +121,7 @@
 
     // Layar penuh jam saja: jam besar (lime) + tanggal, tanpa tombol
     if (tool === 'clock') {
-      mainDisplay.set(clockDigits, animate);
+      playFlip(mainDisplay.set(clockDigits, animate), animate);
       els.cs.textContent = ampm;
       els.cs.hidden = is24;
       const date = dateFormat.format(now);
@@ -138,7 +138,8 @@
     els.ampm.hidden = is24;
 
     const s = tool === 'timer' ? WF.timer.snapshot() : WF.stopwatch.snapshot();
-    mainDisplay.set(s.digits, animate);
+    // Suara flip hanya mengikuti angka utama: timer/stopwatch yang dijeda tetap diam
+    playFlip(mainDisplay.set(s.digits, animate), animate);
     if (tool === 'stopwatch') els.cs.textContent = s.cs;
 
     els.root.dataset.status = s.status;
@@ -178,9 +179,36 @@
     }
   }
 
+  function playFlip(changed, animate) {
+    if (!animate || !changed || document.hidden) return;
+    WF.sound.flip(changed, mainDisplay.reducedMotion());
+  }
+
+  // Tombol speaker di layar penuh: menyala jika suara utama & suara flip menyala
+  function renderSoundBtn() {
+    const s = WF.settings.get();
+    const on = !!(s.sound && s.flipSound);
+    els.sound.setAttribute('aria-pressed', String(on));
+    const label = on ? 'Matikan suara flip' : 'Nyalakan suara flip';
+    els.sound.setAttribute('aria-label', label);
+    els.sound.title = label;
+  }
+
+  function toggleFlipSound() {
+    const s = WF.settings.get();
+    const on = !(s.sound && s.flipSound);
+    // Menyalakan suara flip ikut menyalakan suara utama (pilihan sadar pengguna)
+    WF.settings.update(on ? { flipSound: true, sound: true } : { flipSound: false });
+    if (on) {
+      WF.sound.unlock();
+      WF.sound.previewFlip();
+    }
+    showControls();
+  }
+
   // ---------- Event ----------
   function onRootClick(e) {
-    if (e.target instanceof Element && e.target.closest('.fm-primary, .fm-close')) return;
+    if (e.target instanceof Element && e.target.closest('.fm-primary, .fm-close, .fm-sound')) return;
     // Ketuk pertama memunculkan kontrol; ketuk berikutnya di latar = keluar
     if (!controlsVisible()) showControls();
     else close();
@@ -232,6 +260,7 @@
         status: document.getElementById('fm-status'),
         primary: document.getElementById('fm-primary'),
         close: document.getElementById('fm-close'),
+        sound: document.getElementById('fm-sound'),
       };
       clockDisplay = WF.FlipDisplay(els.clock, [2, 2, 2]);
 
@@ -251,6 +280,9 @@
         render(false);
       });
       els.close.addEventListener('click', close);
+      els.sound.addEventListener('click', toggleFlipSound);
+      renderSoundBtn();
+      WF.settings.onChange(renderSoundBtn);
       document.addEventListener('keydown', onKey);
 
       // Keluar dari layar penuh (mis. tombol Esc browser) = keluar mode fokus

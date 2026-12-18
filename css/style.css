@@ -1016,14 +1016,16 @@ body.is-focus-mode {
 
 /* Kontrol: muncul saat mouse bergerak / layar diketuk */
 .fm-controls,
-.fm-close {
+.fm-close,
+.fm-sound {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s;
 }
 
 .focus-mode.show-controls .fm-controls,
-.focus-mode.show-controls .fm-close {
+.focus-mode.show-controls .fm-close,
+.focus-mode.show-controls .fm-sound {
   opacity: 1;
   pointer-events: auto;
 }
@@ -1054,6 +1056,31 @@ body.is-focus-mode {
 .fm-close:hover {
   color: var(--text);
 }
+
+/* Tombol suara flip, di kiri tombol × (gaya sama) */
+.fm-sound {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: calc(max(16px, env(safe-area-inset-right)) + 54px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+.fm-sound:hover,
+.fm-sound[aria-pressed="true"] {
+  color: var(--text);
+}
+
+.fm-sound .ico-off,
+.fm-sound[aria-pressed="false"] .ico-on { display: none; }
+.fm-sound[aria-pressed="false"] .ico-off { display: block; }
 
 /* HP posisi miring: rapatkan jarak */
 @media (orientation: landscape) and (max-height: 500px) {

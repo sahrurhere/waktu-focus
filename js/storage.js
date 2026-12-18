@@ -114,6 +114,8 @@
     format24h: true,
     theme: 'system', // 'system' | 'light' | 'dark'
     sound: true,
+    flipSound: false, // suara kertas tiap angka berganti (hanya di layar penuh)
+    flipVolume: 'medium', // 'low' | 'medium' | 'high'
     pomodoro: { focus: 25, shortBreak: 5, longBreak: 15, rounds: 4 },
   };
 

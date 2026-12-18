@@ -312,6 +312,18 @@
           <input type="checkbox" role="switch" class="switch" id="set-sound">
         </div>
         <div class="set-row">
+          <label for="set-flip">Suara flip <small class="set-hint">bunyi kertas tiap detik, di layar penuh</small></label>
+          <input type="checkbox" role="switch" class="switch" id="set-flip">
+        </div>
+        <div class="set-row">
+          <span id="lbl-flip-vol">Volume flip</span>
+          <div class="seg" id="set-flip-vol" role="group" aria-labelledby="lbl-flip-vol">
+            <button type="button" data-value="low">Pelan</button>
+            <button type="button" data-value="medium">Sedang</button>
+            <button type="button" data-value="high">Keras</button>
+          </div>
+        </div>
+        <div class="set-row">
           <span>Uji bunyi alarm</span>
           <button type="button" class="chip" id="set-sound-test">Putar</button>
         </div>
@@ -361,6 +373,10 @@
 
   <!-- Mode fokus: jam sekarang + timer/stopwatch saja -->
   <div class="focus-mode" id="focus-mode" role="dialog" aria-modal="true" aria-label="Mode fokus" tabindex="-1" hidden>
+    <button type="button" class="fm-sound" id="fm-sound" aria-pressed="false" aria-label="Nyalakan suara flip" title="Nyalakan suara flip">
+      <svg class="ico ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <svg class="ico ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>
+    </button>
     <button type="button" class="fm-close" id="fm-close" aria-label="Keluar mode fokus" title="Keluar (Esc)">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>

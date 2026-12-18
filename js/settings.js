@@ -74,6 +74,8 @@
     renderSeg(els.theme, s.theme);
     renderSeg(els.format, s.format24h ? '24' : '12');
     els.sound.checked = !!s.sound;
+    els.flip.checked = !!s.flipSound;
+    renderSeg(els.flipVol, s.flipVolume);
     renderNotif();
     renderPomo();
     renderLabels();
@@ -194,6 +196,8 @@
         format: $('set-format'),
         sound: $('set-sound'),
         soundTest: $('set-sound-test'),
+        flip: $('set-flip'),
+        flipVol: $('set-flip-vol'),
         notifStatus: $('set-notif-status'),
         notifBtn: $('set-notif'),
         pomoFocus: $('set-pomo-focus'),
@@ -235,6 +239,26 @@
           WF.sound.unlock();
           WF.sound.play('test');
         }
+      });
+      els.flip.addEventListener('change', () => {
+        const on = els.flip.checked;
+        // Menyalakan suara flip ikut menyalakan suara utama
+        WF.settings.update(on ? { flipSound: true, sound: true } : { flipSound: false });
+        if (on) {
+          WF.sound.unlock();
+          WF.sound.previewFlip();
+        }
+      });
+      els.flipVol.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        WF.settings.update({ flipVolume: btn.dataset.value });
+        WF.sound.unlock();
+        if (!WF.settings.get().sound) {
+          showMessage('Suara sedang dimatikan. Nyalakan dulu untuk mendengar contoh.', true);
+          return;
+        }
+        WF.sound.previewFlip(btn.dataset.value);
       });
       els.soundTest.addEventListener('click', () => {
         WF.sound.unlock();

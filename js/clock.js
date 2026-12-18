@@ -18,13 +18,13 @@
     let value = null;
 
     function set(next, animate) {
-      if (next === value) return;
+      if (next === value) return false;
       const prev = value;
       value = next;
       if (!animate || prev === null) {
         top.textContent = bottom.textContent = next;
         el.classList.remove('is-flipping');
-        return;
+        return true;
       }
       // Setengah atas langsung menampilkan angka baru (tertutup lembar yang jatuh),
       // setengah bawah masih angka lama sampai lembar bawah menutupnya.
@@ -35,6 +35,7 @@
       el.classList.remove('is-flipping');
       void el.offsetWidth; // mulai ulang animasi
       el.classList.add('is-flipping');
+      return true;
     }
 
     el.addEventListener('animationend', (e) => {
@@ -72,10 +73,16 @@
     });
 
     return {
+      /** Mengembalikan jumlah kartu yang angkanya berganti. */
       set(digits, animate = true) {
         const canAnimate = animate && !reduceMotion.matches && !document.hidden;
-        cards.forEach((card, i) => card.set(digits[i] || '0', canAnimate));
+        let changed = 0;
+        cards.forEach((card, i) => {
+          if (card.set(digits[i] || '0', canAnimate)) changed++;
+        });
+        return changed;
       },
+      reducedMotion: () => reduceMotion.matches,
     };
   };
 
